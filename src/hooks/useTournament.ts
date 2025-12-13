@@ -61,6 +61,8 @@ export interface TournamentActions {
   updateTotalEntrances: (value: number, note?: string) => void;
   updatePlayersRemaining: (value: number, note?: string) => void;
   addEntrances: (delta: number) => void;
+  addNewPlayer: () => void;  // Atomically adds 1 to both totalEntrances and playersRemaining
+  eliminatePlayer: () => void;  // Decreases only playersRemaining by 1
   
   // Registration management
   closeRegistration: () => void;
@@ -277,6 +279,58 @@ export function useTournament() {
     updateTotalEntrances(state.totalEntrances + delta);
   }, [state.totalEntrances, updateTotalEntrances]);
   
+  // Add new player: atomically increases both totalEntrances and playersRemaining
+  const addNewPlayer = useCallback(() => {
+    if (state.registrationClosedAt !== null) {
+      console.error('Cannot add new player while registration is closed');
+      return;
+    }
+    
+    const newTotalEntrances = state.totalEntrances + 1;
+    const newPlayersRemaining = state.playersRemaining + 1;
+    
+    const historyEntries: EntrantHistoryEntry[] = [
+      {
+        timestamp: Date.now(),
+        field: 'total_entrances',
+        delta: 1,
+      },
+      {
+        timestamp: Date.now(),
+        field: 'players_remaining',
+        delta: 1,
+      },
+    ];
+    
+    const newState: TournamentState = {
+      ...state,
+      totalEntrances: newTotalEntrances,
+      playersRemaining: newPlayersRemaining,
+      entrantHistory: [...state.entrantHistory, ...historyEntries],
+    };
+    persistState(newState);
+  }, [state, persistState]);
+  
+  // Eliminate player: decreases only playersRemaining
+  const eliminatePlayer = useCallback(() => {
+    if (state.playersRemaining <= 0) return;
+    
+    const newPlayersRemaining = state.playersRemaining - 1;
+    
+    const historyEntry: EntrantHistoryEntry = {
+      timestamp: Date.now(),
+      field: 'players_remaining',
+      delta: -1,
+    };
+    
+    const newState: TournamentState = {
+      ...state,
+      playersRemaining: newPlayersRemaining,
+      entrantHistory: [...state.entrantHistory, historyEntry],
+    };
+    persistState(newState);
+  }, [state, persistState]);
+  
   // Requirement 4.1: Close registration
   const closeRegistration = useCallback(() => {
     if (state.registrationClosedAt !== null) return;
@@ -396,6 +450,8 @@ export function useTournament() {
     updateTotalEntrances,
     updatePlayersRemaining,
     addEntrances,
+    addNewPlayer,
+    eliminatePlayer,
     closeRegistration,
     openRegistration,
     enablePrizes,

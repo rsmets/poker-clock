@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { TournamentState, DerivedValues } from '../types';
+import { TournamentActions } from '../hooks/useTournament';
 import { formatBlind } from '../utils/formatting';
 
 interface DisplayViewProps {
   state: TournamentState;
   derived: DerivedValues;
   timeRemainingFormatted: string;
+  actions: TournamentActions;
 }
 
 /**
@@ -12,8 +15,10 @@ interface DisplayViewProps {
  * Requirement 1: Tournament Timer Display
  * Requirement 10: Responsive Dark Mode UI
  */
-export function DisplayView({ state, derived, timeRemainingFormatted }: DisplayViewProps) {
+export function DisplayView({ state, derived, timeRemainingFormatted, actions }: DisplayViewProps) {
   const { currentLevel, nextLevel, averageStack, isBreak, isRegistrationOpen } = derived;
+  const [showControls, setShowControls] = useState(false);
+  const [showLevelPicker, setShowLevelPicker] = useState(false);
   
   return (
     <div className="min-h-screen bg-gray-900 text-white p-8">
@@ -118,7 +123,117 @@ export function DisplayView({ state, derived, timeRemainingFormatted }: DisplayV
             </div>
           </div>
         </div>
+        
+        {/* Payouts Display */}
+        {state.prizesEnabled && state.payouts.length > 0 && (
+          <div className="mt-12 bg-gray-800 rounded-lg p-6">
+            <h2 className="text-3xl font-bold text-center mb-6 text-yellow-400">Payouts</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {state.payouts.map((payout, index) => (
+                <div key={index} className="bg-gray-700 rounded-lg p-4 text-center">
+                  <div className="text-lg text-gray-400">
+                    {payout.placeStart === payout.placeEnd
+                      ? `${payout.placeStart}${getOrdinalSuffix(payout.placeStart)}`
+                      : `${payout.placeStart}-${payout.placeEnd}`}
+                  </div>
+                  <div className="text-2xl font-bold text-green-400">
+                    ${payout.amount.toLocaleString()}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="text-center mt-4 text-xl text-gray-400">
+              Total Prize Pool: <span className="text-yellow-400 font-bold">${derived.totalPayout.toLocaleString()}</span>
+            </div>
+          </div>
+        )}
       </div>
+      
+      {/* Floating Controls Toggle */}
+      <button
+        onClick={() => setShowControls(!showControls)}
+        className="fixed bottom-4 right-4 bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-full shadow-lg z-50"
+        title="Toggle Controls"
+      >
+        ⚙️
+      </button>
+      
+      {/* Floating Control Panel */}
+      {showControls && (
+        <div className="fixed bottom-20 right-4 bg-gray-800 rounded-lg p-4 shadow-xl z-50 min-w-[200px]">
+          <div className="flex flex-col gap-3">
+            {/* Pause/Resume */}
+            {state.isPaused ? (
+              <button
+                onClick={actions.resume}
+                className="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded text-lg"
+              >
+                ▶ Resume
+              </button>
+            ) : (
+              <button
+                onClick={actions.pause}
+                className="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-6 rounded text-lg"
+              >
+                ⏸ Pause
+              </button>
+            )}
+            
+            {/* Level Navigation */}
+            <div className="flex gap-2">
+              <button
+                onClick={actions.prevLevel}
+                disabled={state.currentLevelIndex <= 0}
+                className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
+              >
+                ◀ Prev
+              </button>
+              <button
+                onClick={actions.nextLevel}
+                disabled={state.currentLevelIndex >= state.levels.length - 1}
+                className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
+              >
+                Next ▶
+              </button>
+            </div>
+            
+            {/* Jump to Level */}
+            <button
+              onClick={() => setShowLevelPicker(!showLevelPicker)}
+              className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded"
+            >
+              Jump to Level
+            </button>
+            
+            {showLevelPicker && (
+              <div className="bg-gray-700 rounded p-2 max-h-48 overflow-y-auto">
+                {state.levels.map((level, index) => (
+                  <button
+                    key={index}
+                    onClick={() => {
+                      actions.jumpToLevel(index);
+                      setShowLevelPicker(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded hover:bg-gray-600 ${
+                      index === state.currentLevelIndex ? 'bg-blue-600' : ''
+                    }`}
+                  >
+                    {level.isBreak
+                      ? `${level.label || 'Break'}`
+                      : `L${level.index}: ${formatBlind(level.smallBlind)}/${formatBlind(level.bigBlind)}`}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
+}
+
+function getOrdinalSuffix(n: number): string {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
 }
