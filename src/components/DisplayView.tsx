@@ -179,6 +179,26 @@ export function DisplayView({ state, derived, timeRemainingFormatted, actions }:
               </button>
             )}
             
+            {/* Player Management */}
+            <div className="flex gap-2">
+              <button
+                onClick={actions.eliminatePlayer}
+                disabled={state.playersRemaining <= 0}
+                className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
+                title="Player eliminated"
+              >
+                -1 Bust
+              </button>
+              <button
+                onClick={actions.addNewPlayer}
+                disabled={!isRegistrationOpen}
+                className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
+                title={isRegistrationOpen ? "Add new player" : "Registration closed"}
+              >
+                +1 Player
+              </button>
+            </div>
+            
             {/* Level Navigation */}
             <div className="flex gap-2">
               <button
