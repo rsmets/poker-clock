@@ -79,33 +79,6 @@ export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps)
         )}
       </div>
       
-      {/* Quick add buttons - Requirement 4.4 */}
-      {derived.isRegistrationOpen && (
-        <div className="mb-6">
-          <label className="block text-sm font-medium mb-2">Quick Add Entrants</label>
-          <div className="flex gap-2">
-            <button
-              onClick={() => actions.addEntrances(1)}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            >
-              +1
-            </button>
-            <button
-              onClick={() => actions.addEntrances(5)}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            >
-              +5
-            </button>
-            <button
-              onClick={() => actions.addEntrances(10)}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            >
-              +10
-            </button>
-          </div>
-        </div>
-      )}
-      
       {/* Total entrances editor - Requirement 3 */}
       <div className="mb-4">
         <label className="block text-sm font-medium mb-2">
@@ -153,15 +126,22 @@ export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps)
         <div className="flex gap-2 mt-2">
           <button
             onClick={() => actions.updatePlayersRemaining(Math.max(0, state.playersRemaining - 1))}
-            className="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
+            className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+            title="Player eliminated"
           >
-            -1
+            -1 Eliminated
           </button>
           <button
-            onClick={() => actions.updatePlayersRemaining(Math.min(state.totalEntrances, state.playersRemaining + 1))}
-            className="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
+            onClick={() => {
+              // Add new player: increase both total entrances and players remaining
+              actions.updateTotalEntrances(state.totalEntrances + 1);
+              actions.updatePlayersRemaining(state.playersRemaining + 1);
+            }}
+            disabled={!derived.isRegistrationOpen}
+            className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
+            title={derived.isRegistrationOpen ? "Add new player" : "Registration closed"}
           >
-            +1
+            +1 New Player
           </button>
         </div>
       </div>
