@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { TournamentState, DerivedValues } from '../types';
 import { TournamentActions } from '../hooks/useTournament';
 import { formatBlind } from '../utils/formatting';
@@ -6,254 +5,237 @@ import { formatBlind } from '../utils/formatting';
 interface DisplayViewProps {
   state: TournamentState;
   derived: DerivedValues;
-  timeRemainingFormatted: string;
   actions: TournamentActions;
+  timeRemainingFormatted: string;
 }
 
-/**
- * Display View - Large format for projection
- * Requirement 1: Tournament Timer Display
- * Requirement 10: Responsive Dark Mode UI
- */
-export function DisplayView({ state, derived, timeRemainingFormatted, actions }: DisplayViewProps) {
+export function DisplayView({ state, derived, actions, timeRemainingFormatted }: DisplayViewProps) {
   const { currentLevel, nextLevel, averageStack, isBreak, isRegistrationOpen } = derived;
-  const [showControls, setShowControls] = useState(false);
-  const [showLevelPicker, setShowLevelPicker] = useState(false);
   
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-8">
-      {/* Tournament Name Header */}
-      <div className="text-center mb-8">
-        <h1 className="text-4xl md:text-5xl font-bold mb-2">{state.name}</h1>
-        
-        {/* Status Indicators - Requirement 4.3 */}
-        <div className="flex justify-center gap-4 text-lg">
-          <span className={`px-4 py-1 rounded ${isRegistrationOpen ? 'bg-green-600' : 'bg-red-600'}`}>
-            Registration {isRegistrationOpen ? 'Open' : 'Closed'}
-          </span>
-          {state.status === 'running' && !state.isPaused && (
-            <span className="px-4 py-1 rounded bg-blue-600 animate-pulse">
-              Running
-            </span>
-          )}
-          {state.isPaused && (
-            <span className="px-4 py-1 rounded bg-yellow-600">
-              Paused
-            </span>
-          )}
-          {isBreak && (
-            <span className="px-4 py-1 rounded bg-purple-600 animate-pulse">
-              Break
-            </span>
-          )}
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white p-8 overflow-hidden">
+      {/* Animated background elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl animate-pulse-slow" />
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '2s' }} />
       </div>
-      
-      {/* Main Display Area */}
-      <div className="max-w-7xl mx-auto">
-        {/* Current Level Display - Requirement 1.1 */}
-        <div className="text-center mb-12">
-          <div className="text-6xl md:text-8xl lg:text-9xl font-bold mb-4">
-            {isBreak ? (
-              <span className="text-purple-400">{currentLevel?.label || 'Break'}</span>
-            ) : (
-              <>Level {currentLevel?.index || 1}</>
+
+      <div className="relative z-10">
+        {/* Tournament Name Header */}
+        <div className="text-center mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold mb-3 gradient-text animate-float">
+            {state.name}
+          </h1>
+          
+          {/* Status Indicators */}
+          <div className="flex justify-center gap-3 flex-wrap">
+            <span className={`${isRegistrationOpen ? 'status-badge-success' : 'status-badge-danger'} hover:scale-105 transition-transform`}>
+              {isRegistrationOpen ? '✓ Registration Open' : '✕ Registration Closed'}
+            </span>
+            {state.status === 'running' && !state.isPaused && (
+              <span className="status-badge-info animate-pulse">● Running</span>
+            )}
+            {state.isPaused && (
+              <span className="status-badge-warning">⏸ Paused</span>
+            )}
+            {isBreak && (
+              <span className="status-badge-purple animate-bounce-subtle">☕ Break Time</span>
             )}
           </div>
-          
-          {/* Current Blinds - Requirement 1.2, 1.3 */}
-          {!isBreak && currentLevel && (
-            <div className="text-5xl md:text-7xl lg:text-8xl font-bold text-green-400 mb-4">
-              {formatBlind(currentLevel.smallBlind)} / {formatBlind(currentLevel.bigBlind)}
-              {currentLevel.ante && currentLevel.ante > 0 && (
-                <span className="text-yellow-400 ml-4">
-                  Ante: {formatBlind(currentLevel.ante)}
-                </span>
-              )}
-            </div>
-          )}
         </div>
         
-        {/* Timer Display - Requirement 1.4 */}
-        <div className="text-center mb-12">
-          <div className="text-8xl md:text-9xl lg:text-[12rem] font-mono font-bold text-blue-400">
-            {timeRemainingFormatted}
+        {/* Main Display Area */}
+        <div className="max-w-7xl mx-auto">
+          {/* Current Level Label - Smaller */}
+          <div className="text-center mb-2">
+            <span className="text-2xl md:text-3xl text-white/50 uppercase tracking-widest">
+              {isBreak ? (currentLevel?.label || 'Break') : `Level ${currentLevel?.index || 1}`}
+            </span>
           </div>
-        </div>
-        
-        {/* Next Level Display - Requirement 1.5, 1.6 */}
-        {nextLevel && (
-          <div className="text-center mb-12">
-            <div className="text-3xl md:text-4xl text-gray-400 mb-2">Next Level</div>
-            {nextLevel.isBreak ? (
-              <div className="text-4xl md:text-5xl text-purple-400 font-bold">
-                {nextLevel.label || 'Break'}
-              </div>
-            ) : (
-              <div className="text-4xl md:text-5xl text-gray-300 font-bold">
-                {formatBlind(nextLevel.smallBlind)} / {formatBlind(nextLevel.bigBlind)}
-                {nextLevel.ante && nextLevel.ante > 0 && (
-                  <span className="text-yellow-400 ml-4">
-                    Ante: {formatBlind(nextLevel.ante)}
+          
+          {/* Current Blinds - BIGGEST and most prominent */}
+          {!isBreak && currentLevel && (
+            <div className="text-center mb-6">
+              <div className="glass-card inline-block px-12 py-6">
+                <div className="text-7xl md:text-8xl lg:text-9xl font-bold">
+                  <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                    {formatBlind(currentLevel.smallBlind)} / {formatBlind(currentLevel.bigBlind)}
                   </span>
+                </div>
+                {currentLevel.ante && currentLevel.ante > 0 && (
+                  <div className="mt-3 text-3xl md:text-4xl bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">
+                    Ante: {formatBlind(currentLevel.ante)}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
-        )}
-        
-        {/* Stats Display - Requirement 3.2 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center mt-12">
-          <div className="bg-gray-800 rounded-lg p-6">
-            <div className="text-2xl text-gray-400 mb-2">Total Entries</div>
-            <div className="text-5xl font-bold">{state.totalEntrances.toLocaleString()}</div>
-          </div>
-          
-          <div className="bg-gray-800 rounded-lg p-6">
-            <div className="text-2xl text-gray-400 mb-2">Players Remaining</div>
-            <div className="text-5xl font-bold text-green-400">
-              {state.playersRemaining.toLocaleString()}
             </div>
-          </div>
+          )}
           
-          <div className="bg-gray-800 rounded-lg p-6">
-            <div className="text-2xl text-gray-400 mb-2">Average Stack</div>
-            <div className="text-5xl font-bold text-blue-400">
-              {averageStack.toLocaleString()}
-            </div>
-          </div>
-        </div>
-        
-        {/* Payouts Display */}
-        {state.prizesEnabled && state.payouts.length > 0 && (
-          <div className="mt-12 bg-gray-800 rounded-lg p-6">
-            <h2 className="text-3xl font-bold text-center mb-6 text-yellow-400">Payouts</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {state.payouts.map((payout, index) => (
-                <div key={index} className="bg-gray-700 rounded-lg p-4 text-center">
-                  <div className="text-lg text-gray-400">
-                    {payout.placeStart === payout.placeEnd
-                      ? `${payout.placeStart}${getOrdinalSuffix(payout.placeStart)}`
-                      : `${payout.placeStart}-${payout.placeEnd}`}
-                  </div>
-                  <div className="text-2xl font-bold text-green-400">
-                    ${payout.amount.toLocaleString()}
-                  </div>
+          {/* Break display when on break */}
+          {isBreak && (
+            <div className="text-center mb-6">
+              <div className="glass-card inline-block px-12 py-8">
+                <div className="text-6xl md:text-7xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                  {currentLevel?.label || 'Break'}
                 </div>
-              ))}
+              </div>
             </div>
-            <div className="text-center mt-4 text-xl text-gray-400">
-              Total Prize Pool: <span className="text-yellow-400 font-bold">${derived.totalPayout.toLocaleString()}</span>
+          )}
+          
+          {/* Timer Display */}
+          <div className="text-center mb-8">
+            <div className="glass-card inline-block px-12 py-6 glow-blue animate-glow">
+              <div className="text-7xl md:text-8xl lg:text-9xl timer-display">
+                {timeRemainingFormatted}
+              </div>
             </div>
           </div>
-        )}
-      </div>
-      
-      {/* Floating Controls Toggle */}
-      <button
-        onClick={() => setShowControls(!showControls)}
-        className="fixed bottom-4 right-4 bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-full shadow-lg z-50"
-        title="Toggle Controls"
-      >
-        ⚙️
-      </button>
-      
-      {/* Floating Control Panel */}
-      {showControls && (
-        <div className="fixed bottom-20 right-4 bg-gray-800 rounded-lg p-4 shadow-xl z-50 min-w-[200px]">
-          <div className="flex flex-col gap-3">
-            {/* Pause/Resume */}
-            {state.isPaused ? (
-              <button
-                onClick={actions.resume}
-                className="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded text-lg"
-              >
-                ▶ Resume
-              </button>
-            ) : (
-              <button
-                onClick={actions.pause}
-                className="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-6 rounded text-lg"
-              >
-                ⏸ Pause
+          
+          {/* Quick Controls - Added back! */}
+          <div className="flex justify-center gap-4 mb-8 flex-wrap">
+            {state.status === 'setup' && (
+              <button onClick={actions.start} className="btn-success text-lg">
+                <span className="flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" />
+                  </svg>
+                  Start
+                </span>
               </button>
             )}
             
-            {/* Player Management */}
-            <div className="flex gap-2">
-              <button
-                onClick={actions.eliminatePlayer}
-                disabled={state.playersRemaining <= 0}
-                className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
-                title="Player eliminated"
-              >
-                -1 Bust
+            {state.status === 'running' && !state.isPaused && (
+              <button onClick={actions.pause} className="btn-warning text-lg">
+                <span className="flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  Pause
+                </span>
               </button>
-              <button
-                onClick={actions.addNewPlayer}
-                disabled={!isRegistrationOpen}
-                className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
-                title={isRegistrationOpen ? "Add new player" : "Registration closed"}
-              >
-                +1 Player
-              </button>
-            </div>
+            )}
             
-            {/* Level Navigation */}
-            <div className="flex gap-2">
-              <button
-                onClick={actions.prevLevel}
-                disabled={state.currentLevelIndex <= 0}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
-              >
-                ◀ Prev
+            {state.isPaused && (
+              <button onClick={actions.resume} className="btn-primary text-lg">
+                <span className="flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" />
+                  </svg>
+                  Resume
+                </span>
               </button>
-              <button
-                onClick={actions.nextLevel}
-                disabled={state.currentLevelIndex >= state.levels.length - 1}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
-              >
-                Next ▶
-              </button>
-            </div>
+            )}
             
-            {/* Jump to Level */}
             <button
-              onClick={() => setShowLevelPicker(!showLevelPicker)}
-              className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded"
+              onClick={actions.prevLevel}
+              disabled={state.currentLevelIndex === 0}
+              className="btn-secondary text-lg disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              Jump to Level
+              <span className="flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                Prev
+              </span>
             </button>
             
-            {showLevelPicker && (
-              <div className="bg-gray-700 rounded p-2 max-h-48 overflow-y-auto">
-                {state.levels.map((level, index) => (
-                  <button
-                    key={index}
-                    onClick={() => {
-                      actions.jumpToLevel(index);
-                      setShowLevelPicker(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded hover:bg-gray-600 ${
-                      index === state.currentLevelIndex ? 'bg-blue-600' : ''
-                    }`}
-                  >
-                    {level.isBreak
-                      ? `${level.label || 'Break'}`
-                      : `L${level.index}: ${formatBlind(level.smallBlind)}/${formatBlind(level.bigBlind)}`}
-                  </button>
-                ))}
+            <button
+              onClick={actions.nextLevel}
+              disabled={state.currentLevelIndex >= state.levels.length - 1}
+              className="btn-secondary text-lg disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <span className="flex items-center gap-2">
+                Next
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </span>
+            </button>
+          </div>
+          
+          {/* Player Controls - Added back! */}
+          <div className="flex justify-center gap-4 mb-8">
+            <button
+              onClick={actions.eliminatePlayer}
+              disabled={state.playersRemaining <= 0}
+              className="btn-danger disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <span className="flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                </svg>
+                Player Out
+              </span>
+            </button>
+            
+            <button
+              onClick={actions.addNewPlayer}
+              disabled={!isRegistrationOpen}
+              className="btn-success disabled:opacity-40 disabled:cursor-not-allowed"
+              title={isRegistrationOpen ? "Add new player" : "Registration closed"}
+            >
+              <span className="flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Add Player
+              </span>
+            </button>
+          </div>
+          
+          {/* Next Level Display */}
+          {nextLevel && (
+            <div className="text-center mb-8">
+              <div className="glass-card-hover inline-block px-6 py-4 cursor-default">
+                <div className="text-lg text-white/50 mb-1 uppercase tracking-widest">Next</div>
+                {nextLevel.isBreak ? (
+                  <div className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    {nextLevel.label || 'Break'}
+                  </div>
+                ) : (
+                  <div className="text-2xl md:text-3xl font-bold text-white/80">
+                    {formatBlind(nextLevel.smallBlind)} / {formatBlind(nextLevel.bigBlind)}
+                    {nextLevel.ante && nextLevel.ante > 0 && (
+                      <span className="ml-3 text-amber-400/80">Ante: {formatBlind(nextLevel.ante)}</span>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
+          )}
+          
+          {/* Stats Display */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="stat-card group">
+              <div className="text-sm text-white/50 mb-1 uppercase tracking-wider group-hover:text-white/70 transition-colors">
+                Total Entries
+              </div>
+              <div className="text-4xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
+                {state.totalEntrances.toLocaleString()}
+              </div>
+            </div>
+            
+            <div className="stat-card group">
+              <div className="text-sm text-white/50 mb-1 uppercase tracking-wider group-hover:text-white/70 transition-colors">
+                Players Remaining
+              </div>
+              <div className="text-4xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+                {state.playersRemaining.toLocaleString()}
+              </div>
+            </div>
+            
+            <div className="stat-card group">
+              <div className="text-sm text-white/50 mb-1 uppercase tracking-wider group-hover:text-white/70 transition-colors">
+                Average Stack
+              </div>
+              <div className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                {averageStack.toLocaleString()}
+              </div>
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
-}
-
-function getOrdinalSuffix(n: number): string {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return s[(v - 20) % 10] || s[v] || s[0];
 }

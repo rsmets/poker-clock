@@ -8,15 +8,11 @@ interface EntrantsEditorProps {
   actions: TournamentActions;
 }
 
-/**
- * Entrants and players editor
- * Requirements 3, 4: Entrants Tracking and Registration Management
- */
 export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps) {
   const [totalEntrancesInput, setTotalEntrancesInput] = useState(state.totalEntrances.toString());
   const [playersRemainingInput, setPlayersRemainingInput] = useState(state.playersRemaining.toString());
+  const [showHistory, setShowHistory] = useState(false);
   
-  // Sync input fields when state changes (e.g., from +1/-1 buttons)
   useEffect(() => {
     setTotalEntrancesInput(state.totalEntrances.toString());
   }, [state.totalEntrances]);
@@ -24,13 +20,11 @@ export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps)
   useEffect(() => {
     setPlayersRemainingInput(state.playersRemaining.toString());
   }, [state.playersRemaining]);
-  const [showHistory, setShowHistory] = useState(false);
   
   const handleTotalEntrancesChange = () => {
     const value = parseInt(totalEntrancesInput);
     if (isNaN(value) || value < 1) return;
     
-    // Require note if registration is closed
     if (state.registrationClosedAt !== null) {
       const note = window.prompt('Registration is closed. Please provide a reason for this change:');
       if (!note) return;
@@ -50,41 +44,40 @@ export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps)
   };
   
   return (
-    <div className="bg-gray-800 rounded-lg p-6">
-      <h2 className="text-2xl font-bold mb-4">Entrants & Players</h2>
+    <div className="glass-card p-6">
+      <h2 className="text-2xl font-bold mb-6 flex items-center gap-3">
+        <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
+          👥
+        </span>
+        Entrants & Players
+      </h2>
       
-      {/* Registration status - Requirement 4 */}
+      {/* Registration status */}
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-lg font-semibold">Registration Status:</span>
-          <span className={`px-4 py-2 rounded font-bold ${derived.isRegistrationOpen ? 'bg-green-600' : 'bg-red-600'}`}>
-            {derived.isRegistrationOpen ? 'Open' : 'Closed'}
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-white/60 uppercase tracking-wider text-sm">Registration Status</span>
+          <span className={derived.isRegistrationOpen ? 'status-badge-success' : 'status-badge-danger'}>
+            {derived.isRegistrationOpen ? '✓ Open' : '✕ Closed'}
           </span>
         </div>
         
         {derived.isRegistrationOpen ? (
-          <button
-            onClick={actions.closeRegistration}
-            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
-          >
+          <button onClick={actions.closeRegistration} className="w-full btn-danger py-2">
             Close Registration
           </button>
         ) : (
-          <button
-            onClick={actions.openRegistration}
-            className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-          >
+          <button onClick={actions.openRegistration} className="w-full btn-success py-2">
             Reopen Registration
           </button>
         )}
       </div>
       
-      {/* Total entrances editor - Requirement 3 */}
-      <div className="mb-4">
-        <label className="block text-sm font-medium mb-2">
+      {/* Total entrances editor */}
+      <div className="mb-5">
+        <label className="block text-sm text-white/50 mb-2 uppercase tracking-wider">
           Total Entrances
           {state.registrationClosedAt !== null && (
-            <span className="text-yellow-400 ml-2">(Locked - requires note)</span>
+            <span className="text-amber-400 ml-2 normal-case">(requires note)</span>
           )}
         </label>
         <div className="flex gap-2">
@@ -92,98 +85,105 @@ export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps)
             type="number"
             value={totalEntrancesInput}
             onChange={(e) => setTotalEntrancesInput(e.target.value)}
-            className="flex-1 bg-gray-700 text-white rounded px-3 py-2"
+            className="input-modern flex-1"
             min="1"
           />
-          <button
-            onClick={handleTotalEntrancesChange}
-            className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-          >
+          <button onClick={handleTotalEntrancesChange} className="btn-success py-2 px-4">
             Update
           </button>
         </div>
       </div>
       
-      {/* Players remaining editor - Requirement 3 */}
-      <div className="mb-4">
-        <label className="block text-sm font-medium mb-2">Players Remaining</label>
+      {/* Players remaining editor */}
+      <div className="mb-5">
+        <label className="block text-sm text-white/50 mb-2 uppercase tracking-wider">Players Remaining</label>
         <div className="flex gap-2">
           <input
             type="number"
             value={playersRemainingInput}
             onChange={(e) => setPlayersRemainingInput(e.target.value)}
-            className="flex-1 bg-gray-700 text-white rounded px-3 py-2"
+            className="input-modern flex-1"
             min="0"
             max={state.totalEntrances}
           />
-          <button
-            onClick={handlePlayersRemainingChange}
-            className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-          >
+          <button onClick={handlePlayersRemainingChange} className="btn-success py-2 px-4">
             Update
           </button>
         </div>
-        <div className="flex gap-2 mt-2">
+        <div className="flex gap-2 mt-3">
           <button
             onClick={actions.eliminatePlayer}
             disabled={state.playersRemaining <= 0}
-            className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
-            title="Player eliminated"
+            className="flex-1 btn-danger py-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            -1 Eliminated
+            <span className="flex items-center justify-center gap-1">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+              </svg>
+              Eliminated
+            </span>
           </button>
           <button
             onClick={actions.addNewPlayer}
             disabled={!derived.isRegistrationOpen}
-            className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
-            title={derived.isRegistrationOpen ? "Add new player" : "Registration closed"}
+            className="flex-1 btn-success py-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            +1 New Player
+            <span className="flex items-center justify-center gap-1">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              New Player
+            </span>
           </button>
         </div>
       </div>
       
-      {/* Average stack display - Requirement 3.3 */}
-      <div className="bg-gray-700 rounded p-4 mb-4">
-        <div className="text-sm text-gray-400 mb-1">Average Stack (computed)</div>
-        <div className="text-3xl font-bold text-blue-400">
+      {/* Average stack display */}
+      <div className="glass-card p-5 mb-5 bg-gradient-to-br from-blue-500/10 to-indigo-500/10 border-blue-500/20">
+        <div className="text-sm text-white/50 mb-1 uppercase tracking-wider">Average Stack</div>
+        <div className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
           {derived.averageStack.toLocaleString()}
         </div>
-        <div className="text-xs text-gray-500 mt-1">
+        <div className="text-xs text-white/30 mt-2">
           ({state.startingStack.toLocaleString()} × {state.totalEntrances}) / {state.playersRemaining}
         </div>
       </div>
       
-      {/* Entrant history - Requirement 3.1 */}
+      {/* Entrant history */}
       <div>
         <button
           onClick={() => setShowHistory(!showHistory)}
-          className="text-blue-400 hover:text-blue-300 mb-2"
+          className="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 transition-colors mb-3"
         >
-          {showHistory ? '▼' : '▶'} View Entrant History ({state.entrantHistory.length} changes)
+          <svg className={`w-4 h-4 transition-transform ${showHistory ? 'rotate-90' : ''}`} fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+          </svg>
+          View History ({state.entrantHistory.length} changes)
         </button>
         
         {showHistory && (
-          <div className="bg-gray-700 rounded p-4 max-h-64 overflow-y-auto">
+          <div className="glass-card p-4 max-h-64 overflow-y-auto">
             {state.entrantHistory.length === 0 ? (
-              <div className="text-gray-400 text-center">No changes yet</div>
+              <div className="text-white/40 text-center py-4">No changes yet</div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {[...state.entrantHistory].reverse().map((entry, index) => (
-                  <div key={index} className="text-sm border-b border-gray-600 pb-2">
-                    <div className="flex justify-between">
-                      <span className="font-medium">
+                  <div key={index} className="p-3 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors">
+                    <div className="flex justify-between items-center">
+                      <span className="font-medium text-white/80">
                         {entry.field === 'total_entrances' ? 'Total Entrances' : 'Players Remaining'}
                       </span>
-                      <span className={entry.delta > 0 ? 'text-green-400' : 'text-red-400'}>
+                      <span className={`font-bold ${entry.delta > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                         {entry.delta > 0 ? '+' : ''}{entry.delta}
                       </span>
                     </div>
-                    <div className="text-gray-400 text-xs">
+                    <div className="text-white/40 text-xs mt-1">
                       {new Date(entry.timestamp).toLocaleString()}
                     </div>
                     {entry.note && (
-                      <div className="text-yellow-400 text-xs mt-1">Note: {entry.note}</div>
+                      <div className="text-amber-400/80 text-xs mt-2 p-2 rounded bg-amber-500/10">
+                        Note: {entry.note}
+                      </div>
                     )}
                   </div>
                 ))}

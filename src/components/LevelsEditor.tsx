@@ -10,11 +10,6 @@ interface LevelsEditorProps {
   actions: TournamentActions;
 }
 
-/**
- * Parse levels from text format like "L01: 5/15/15" or "L01: 5/15/15/5"
- * Format: L##: duration/smallBlind/bigBlind[/ante]
- * Also supports breaks: "BREAK: 10" (10 minute break)
- */
 function parseLevelsFromText(text: string): { levels: Level[]; errors: string[] } {
   const lines = text.split('\n').filter(line => line.trim());
   const levels: Level[] = [];
@@ -24,7 +19,6 @@ function parseLevelsFromText(text: string): { levels: Level[]; errors: string[] 
     const trimmed = line.trim();
     if (!trimmed) return;
     
-    // Check for break format: "BREAK: duration" or "BREAK: duration Label"
     const breakMatch = trimmed.match(/^BREAK:\s*(\d+)(?:\s+(.+))?$/i);
     if (breakMatch) {
       const duration = parseInt(breakMatch[1], 10);
@@ -40,7 +34,6 @@ function parseLevelsFromText(text: string): { levels: Level[]; errors: string[] 
       return;
     }
     
-    // Parse level format: L##: duration/smallBlind/bigBlind[/ante]
     const levelMatch = trimmed.match(/^L(\d+):\s*(\d+)\/(\d+)\/(\d+)(?:\/(\d+))?$/i);
     if (levelMatch) {
       const duration = parseInt(levelMatch[2], 10);
@@ -65,10 +58,6 @@ function parseLevelsFromText(text: string): { levels: Level[]; errors: string[] 
   return { levels, errors };
 }
 
-/**
- * Level structure editor
- * Requirement 6: Level Structure Editor
- */
 export function LevelsEditor({ state, actions }: LevelsEditorProps) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<Partial<Level>>({});
@@ -87,17 +76,11 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
     if (editingIndex === null) return;
     
     const newLevels = [...state.levels];
-    newLevels[editingIndex] = {
-      ...newLevels[editingIndex],
-      ...editForm,
-    };
+    newLevels[editingIndex] = { ...newLevels[editingIndex], ...editForm };
     
-    // Validate blind progression
     const validation = validateBlindProgression(newLevels);
     if (!validation.isValid) {
-      const proceed = window.confirm(
-        `Warning: Blind progression issues detected:\n${validation.errors.join('\n')}\n\nProceed anyway?`
-      );
+      const proceed = window.confirm(`Warning: Blind progression issues:\n${validation.errors.join('\n')}\n\nProceed anyway?`);
       if (!proceed) return;
     }
     
@@ -108,7 +91,6 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
   
   const handleDelete = (index: number) => {
     if (!window.confirm(`Delete Level ${state.levels[index].index}?`)) return;
-    
     const newLevels = state.levels.filter((_, i) => i !== index);
     actions.updateLevels(newLevels);
   };
@@ -123,7 +105,6 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
       ante: lastLevel?.ante,
       isBreak: false,
     };
-    
     setEditForm(newLevel);
     setShowAddDialog(true);
   };
@@ -140,13 +121,9 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
     };
     
     const newLevels = [...state.levels, newLevel];
-    
-    // Validate blind progression
     const validation = validateBlindProgression(newLevels);
     if (!validation.isValid) {
-      const proceed = window.confirm(
-        `Warning: Blind progression issues detected:\n${validation.errors.join('\n')}\n\nProceed anyway?`
-      );
+      const proceed = window.confirm(`Warning: Blind progression issues:\n${validation.errors.join('\n')}\n\nProceed anyway?`);
       if (!proceed) return;
     }
     
@@ -181,11 +158,7 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
       setShowImportDialog(true);
     };
     reader.readAsText(file);
-    
-    // Reset file input so same file can be selected again
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
   
   const handleImportPreview = () => {
@@ -196,9 +169,8 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
   
   const handleImportConfirm = (replace: boolean) => {
     const { levels } = parseLevelsFromText(importText);
-    
     if (levels.length === 0) {
-      setImportErrors(['No valid levels found in the text']);
+      setImportErrors(['No valid levels found']);
       return;
     }
     
@@ -206,19 +178,12 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
     if (replace) {
       newLevels = levels;
     } else {
-      // Append and re-index
-      newLevels = [...state.levels, ...levels].map((level, i) => ({
-        ...level,
-        index: i + 1,
-      }));
+      newLevels = [...state.levels, ...levels].map((level, i) => ({ ...level, index: i + 1 }));
     }
     
-    // Validate blind progression
     const validation = validateBlindProgression(newLevels);
     if (!validation.isValid) {
-      const proceed = window.confirm(
-        `Warning: Blind progression issues detected:\n${validation.errors.join('\n')}\n\nProceed anyway?`
-      );
+      const proceed = window.confirm(`Warning: Blind progression issues:\n${validation.errors.join('\n')}\n\nProceed anyway?`);
       if (!proceed) return;
     }
     
@@ -229,177 +194,129 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
   };
   
   return (
-    <div className="bg-gray-800 rounded-lg p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-bold">Level Structure</h2>
-        <div className="flex gap-2">
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileSelect}
-            accept=".txt,.csv"
-            className="hidden"
-          />
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded"
-          >
-            Import from File
+    <div className="glass-card p-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+        <h2 className="text-2xl font-bold flex items-center gap-3">
+          <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center">
+            📊
+          </span>
+          Level Structure
+        </h2>
+        <div className="flex gap-2 flex-wrap">
+          <input type="file" ref={fileInputRef} onChange={handleFileSelect} accept=".txt,.csv" className="hidden" />
+          <button onClick={() => fileInputRef.current?.click()} className="btn-secondary py-2 px-3 text-sm">
+            <span className="flex items-center gap-1">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              File
+            </span>
           </button>
-          <button
-            onClick={() => {
-              setImportText('');
-              setImportErrors([]);
-              setShowImportDialog(true);
-            }}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-          >
-            Import from Text
+          <button onClick={() => { setImportText(''); setImportErrors([]); setShowImportDialog(true); }} className="btn-primary py-2 px-3 text-sm">
+            <span className="flex items-center gap-1">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Text
+            </span>
           </button>
-          <button
-            onClick={handleAdd}
-            className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-          >
-            + Add Level
+          <button onClick={handleAdd} className="btn-success py-2 px-3 text-sm">
+            <span className="flex items-center gap-1">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Add
+            </span>
           </button>
         </div>
       </div>
       
       <div className="overflow-x-auto">
-        <table className="w-full text-left">
+        <table className="modern-table">
           <thead>
-            <tr className="border-b border-gray-700">
-              <th className="py-2 px-3">Level</th>
-              <th className="py-2 px-3">Duration</th>
-              <th className="py-2 px-3">Small Blind</th>
-              <th className="py-2 px-3">Big Blind</th>
-              <th className="py-2 px-3">Ante</th>
-              <th className="py-2 px-3">Type</th>
-              <th className="py-2 px-3">Actions</th>
+            <tr>
+              <th>Level</th>
+              <th>Duration</th>
+              <th>Small</th>
+              <th>Big</th>
+              <th>Ante</th>
+              <th>Type</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {state.levels.map((level, index) => (
-              <tr key={index} className={`border-b border-gray-700 ${state.currentLevelIndex === index ? 'bg-blue-900 bg-opacity-30' : ''}`}>
+              <tr key={index} className={state.currentLevelIndex === index ? 'bg-indigo-500/10 border-l-2 border-l-indigo-500' : ''}>
                 {editingIndex === index ? (
                   <>
-                    <td className="py-2 px-3">{level.index}</td>
-                    <td className="py-2 px-3">
-                      <input
-                        type="number"
-                        value={editForm.durationSeconds}
-                        onChange={(e) => setEditForm({ ...editForm, durationSeconds: parseInt(e.target.value) })}
-                        className="w-20 bg-gray-700 rounded px-2 py-1 text-sm"
-                      />
+                    <td className="font-bold">{level.index}</td>
+                    <td>
+                      <input type="number" value={editForm.durationSeconds} onChange={(e) => setEditForm({ ...editForm, durationSeconds: parseInt(e.target.value) })}
+                        className="w-20 bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-sm focus:outline-none focus:border-indigo-500" />
                     </td>
-                    <td className="py-2 px-3">
-                      <input
-                        type="number"
-                        value={editForm.smallBlind}
-                        onChange={(e) => setEditForm({ ...editForm, smallBlind: parseInt(e.target.value) })}
-                        className="w-20 bg-gray-700 rounded px-2 py-1 text-sm"
-                        disabled={editForm.isBreak}
-                      />
+                    <td>
+                      <input type="number" value={editForm.smallBlind} onChange={(e) => setEditForm({ ...editForm, smallBlind: parseInt(e.target.value) })}
+                        className="w-20 bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-sm focus:outline-none focus:border-indigo-500" disabled={editForm.isBreak} />
                     </td>
-                    <td className="py-2 px-3">
-                      <input
-                        type="number"
-                        value={editForm.bigBlind}
-                        onChange={(e) => setEditForm({ ...editForm, bigBlind: parseInt(e.target.value) })}
-                        className="w-20 bg-gray-700 rounded px-2 py-1 text-sm"
-                        disabled={editForm.isBreak}
-                      />
+                    <td>
+                      <input type="number" value={editForm.bigBlind} onChange={(e) => setEditForm({ ...editForm, bigBlind: parseInt(e.target.value) })}
+                        className="w-20 bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-sm focus:outline-none focus:border-indigo-500" disabled={editForm.isBreak} />
                     </td>
-                    <td className="py-2 px-3">
-                      <input
-                        type="number"
-                        value={editForm.ante || ''}
-                        onChange={(e) => setEditForm({ ...editForm, ante: e.target.value ? parseInt(e.target.value) : undefined })}
-                        className="w-20 bg-gray-700 rounded px-2 py-1 text-sm"
-                        disabled={editForm.isBreak}
-                      />
+                    <td>
+                      <input type="number" value={editForm.ante || ''} onChange={(e) => setEditForm({ ...editForm, ante: e.target.value ? parseInt(e.target.value) : undefined })}
+                        className="w-20 bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-sm focus:outline-none focus:border-indigo-500" disabled={editForm.isBreak} />
                     </td>
-                    <td className="py-2 px-3">
-                      <label className="flex items-center">
-                        <input
-                          type="checkbox"
-                          checked={editForm.isBreak}
-                          onChange={(e) => setEditForm({ ...editForm, isBreak: e.target.checked })}
-                          className="mr-2"
-                        />
-                        Break
+                    <td>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" checked={editForm.isBreak} onChange={(e) => setEditForm({ ...editForm, isBreak: e.target.checked })}
+                          className="w-4 h-4 rounded border-white/20 bg-white/10 text-indigo-500 focus:ring-indigo-500" />
+                        <span className="text-sm">Break</span>
                       </label>
                       {editForm.isBreak && (
-                        <input
-                          type="text"
-                          value={editForm.label || ''}
-                          onChange={(e) => setEditForm({ ...editForm, label: e.target.value })}
-                          placeholder="Label"
-                          className="w-full bg-gray-700 rounded px-2 py-1 text-sm mt-1"
-                        />
+                        <input type="text" value={editForm.label || ''} onChange={(e) => setEditForm({ ...editForm, label: e.target.value })} placeholder="Label"
+                          className="w-full mt-1 bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-sm focus:outline-none focus:border-indigo-500" />
                       )}
                     </td>
-                    <td className="py-2 px-3">
-                      <button
-                        onClick={handleSave}
-                        className="bg-green-600 hover:bg-green-700 text-white text-sm py-1 px-2 rounded mr-1"
-                      >
-                        Save
-                      </button>
-                      <button
-                        onClick={() => {
-                          setEditingIndex(null);
-                          setEditForm({});
-                        }}
-                        className="bg-gray-600 hover:bg-gray-700 text-white text-sm py-1 px-2 rounded"
-                      >
-                        Cancel
-                      </button>
+                    <td>
+                      <div className="flex gap-1">
+                        <button onClick={handleSave} className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                        </button>
+                        <button onClick={() => { setEditingIndex(null); setEditForm({}); }} className="p-2 rounded-lg bg-white/10 text-white/60 hover:bg-white/20 transition-colors">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                      </div>
                     </td>
                   </>
                 ) : (
                   <>
-                    <td className="py-2 px-3 font-bold">{level.index}</td>
-                    <td className="py-2 px-3">{Math.floor(level.durationSeconds / 60)}m</td>
-                    <td className="py-2 px-3">{level.isBreak ? '-' : formatBlind(level.smallBlind)}</td>
-                    <td className="py-2 px-3">{level.isBreak ? '-' : formatBlind(level.bigBlind)}</td>
-                    <td className="py-2 px-3">{level.ante ? formatBlind(level.ante) : '-'}</td>
-                    <td className="py-2 px-3">
+                    <td className="font-bold">{level.index}</td>
+                    <td>{Math.floor(level.durationSeconds / 60)}m</td>
+                    <td>{level.isBreak ? '-' : formatBlind(level.smallBlind)}</td>
+                    <td>{level.isBreak ? '-' : formatBlind(level.bigBlind)}</td>
+                    <td>{level.ante ? formatBlind(level.ante) : '-'}</td>
+                    <td>
                       {level.isBreak ? (
-                        <span className="text-purple-400">{level.label || 'Break'}</span>
+                        <span className="status-badge-purple text-xs py-1 px-2">{level.label || 'Break'}</span>
                       ) : (
-                        'Play'
+                        <span className="text-white/60">Play</span>
                       )}
                     </td>
-                    <td className="py-2 px-3">
+                    <td>
                       <div className="flex gap-1">
-                        <button
-                          onClick={() => handleMoveUp(index)}
-                          disabled={index === 0}
-                          className="bg-gray-600 hover:bg-gray-700 disabled:opacity-50 text-white text-sm py-1 px-2 rounded"
-                          title="Move up"
-                        >
-                          ↑
+                        <button onClick={() => handleMoveUp(index)} disabled={index === 0}
+                          className="p-2 rounded-lg bg-white/5 text-white/40 hover:bg-white/10 hover:text-white/60 disabled:opacity-30 transition-colors">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" /></svg>
                         </button>
-                        <button
-                          onClick={() => handleMoveDown(index)}
-                          disabled={index === state.levels.length - 1}
-                          className="bg-gray-600 hover:bg-gray-700 disabled:opacity-50 text-white text-sm py-1 px-2 rounded"
-                          title="Move down"
-                        >
-                          ↓
+                        <button onClick={() => handleMoveDown(index)} disabled={index === state.levels.length - 1}
+                          className="p-2 rounded-lg bg-white/5 text-white/40 hover:bg-white/10 hover:text-white/60 disabled:opacity-30 transition-colors">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
                         </button>
-                        <button
-                          onClick={() => handleEdit(index)}
-                          className="bg-blue-600 hover:bg-blue-700 text-white text-sm py-1 px-2 rounded"
-                        >
-                          Edit
+                        <button onClick={() => handleEdit(index)} className="p-2 rounded-lg bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 transition-colors">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                         </button>
-                        <button
-                          onClick={() => handleDelete(index)}
-                          className="bg-red-600 hover:bg-red-700 text-white text-sm py-1 px-2 rounded"
-                        >
-                          Del
+                        <button onClick={() => handleDelete(index)} className="p-2 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 transition-colors">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                         </button>
                       </div>
                     </td>
@@ -413,95 +330,46 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
       
       {/* Add level dialog */}
       {showAddDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-xl font-bold mb-4">Add New Level</h3>
-            
+        <div className="modal-backdrop" onClick={() => setShowAddDialog(false)}>
+          <div className="modal-content max-w-lg" onClick={e => e.stopPropagation()}>
+            <h3 className="text-2xl font-bold mb-6 gradient-text">Add New Level</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm mb-1">Duration (seconds)</label>
-                <input
-                  type="number"
-                  value={editForm.durationSeconds || 1200}
-                  onChange={(e) => setEditForm({ ...editForm, durationSeconds: parseInt(e.target.value) })}
-                  className="w-full bg-gray-700 rounded px-3 py-2"
-                />
+                <label className="block text-sm text-white/50 mb-2">Duration (seconds)</label>
+                <input type="number" value={editForm.durationSeconds || 1200} onChange={(e) => setEditForm({ ...editForm, durationSeconds: parseInt(e.target.value) })} className="input-modern" />
               </div>
-              
-              <div>
-                <label className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={editForm.isBreak || false}
-                    onChange={(e) => setEditForm({ ...editForm, isBreak: e.target.checked })}
-                    className="mr-2"
-                  />
-                  This is a break
-                </label>
-              </div>
-              
+              <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+                <input type="checkbox" checked={editForm.isBreak || false} onChange={(e) => setEditForm({ ...editForm, isBreak: e.target.checked })}
+                  className="w-5 h-5 rounded border-white/20 bg-white/10 text-indigo-500 focus:ring-indigo-500" />
+                <span>This is a break</span>
+              </label>
               {editForm.isBreak ? (
                 <div>
-                  <label className="block text-sm mb-1">Break Label</label>
-                  <input
-                    type="text"
-                    value={editForm.label || ''}
-                    onChange={(e) => setEditForm({ ...editForm, label: e.target.value })}
-                    placeholder="Break"
-                    className="w-full bg-gray-700 rounded px-3 py-2"
-                  />
+                  <label className="block text-sm text-white/50 mb-2">Break Label</label>
+                  <input type="text" value={editForm.label || ''} onChange={(e) => setEditForm({ ...editForm, label: e.target.value })} placeholder="Break" className="input-modern" />
                 </div>
               ) : (
                 <>
-                  <div>
-                    <label className="block text-sm mb-1">Small Blind</label>
-                    <input
-                      type="number"
-                      value={editForm.smallBlind || 0}
-                      onChange={(e) => setEditForm({ ...editForm, smallBlind: parseInt(e.target.value) })}
-                      className="w-full bg-gray-700 rounded px-3 py-2"
-                    />
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm text-white/50 mb-2">Small Blind</label>
+                      <input type="number" value={editForm.smallBlind || 0} onChange={(e) => setEditForm({ ...editForm, smallBlind: parseInt(e.target.value) })} className="input-modern" />
+                    </div>
+                    <div>
+                      <label className="block text-sm text-white/50 mb-2">Big Blind</label>
+                      <input type="number" value={editForm.bigBlind || 0} onChange={(e) => setEditForm({ ...editForm, bigBlind: parseInt(e.target.value) })} className="input-modern" />
+                    </div>
                   </div>
-                  
                   <div>
-                    <label className="block text-sm mb-1">Big Blind</label>
-                    <input
-                      type="number"
-                      value={editForm.bigBlind || 0}
-                      onChange={(e) => setEditForm({ ...editForm, bigBlind: parseInt(e.target.value) })}
-                      className="w-full bg-gray-700 rounded px-3 py-2"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm mb-1">Ante (optional)</label>
-                    <input
-                      type="number"
-                      value={editForm.ante || ''}
-                      onChange={(e) => setEditForm({ ...editForm, ante: e.target.value ? parseInt(e.target.value) : undefined })}
-                      className="w-full bg-gray-700 rounded px-3 py-2"
-                    />
+                    <label className="block text-sm text-white/50 mb-2">Ante (optional)</label>
+                    <input type="number" value={editForm.ante || ''} onChange={(e) => setEditForm({ ...editForm, ante: e.target.value ? parseInt(e.target.value) : undefined })} className="input-modern" />
                   </div>
                 </>
               )}
             </div>
-            
             <div className="flex gap-4 mt-6">
-              <button
-                onClick={handleAddSave}
-                className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-              >
-                Add Level
-              </button>
-              <button
-                onClick={() => {
-                  setShowAddDialog(false);
-                  setEditForm({});
-                }}
-                className="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
-              >
-                Cancel
-              </button>
+              <button onClick={handleAddSave} className="flex-1 btn-success">Add Level</button>
+              <button onClick={() => { setShowAddDialog(false); setEditForm({}); }} className="flex-1 btn-secondary">Cancel</button>
             </div>
           </div>
         </div>
@@ -509,75 +377,35 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
       
       {/* Import levels dialog */}
       {showImportDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-gray-800 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-xl font-bold mb-4">Import Levels from Text</h3>
-            
-            <div className="mb-4 text-sm text-gray-400">
-              <p className="mb-2">Format: <code className="bg-gray-700 px-1 rounded">L##: duration/smallBlind/bigBlind</code> or <code className="bg-gray-700 px-1 rounded">L##: duration/smallBlind/bigBlind/ante</code></p>
-              <p className="mb-2">For breaks: <code className="bg-gray-700 px-1 rounded">BREAK: duration</code> or <code className="bg-gray-700 px-1 rounded">BREAK: duration Label</code></p>
-              <p>Duration is in minutes. Example:</p>
-              <pre className="bg-gray-700 p-2 rounded mt-1 text-xs">
+        <div className="modal-backdrop" onClick={() => setShowImportDialog(false)}>
+          <div className="modal-content max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <h3 className="text-2xl font-bold mb-4 gradient-text">Import Levels</h3>
+            <div className="mb-4 p-4 rounded-xl bg-white/5 text-sm text-white/60">
+              <p className="mb-2">Format: <code className="px-2 py-0.5 rounded bg-white/10 text-indigo-400">L##: duration/smallBlind/bigBlind[/ante]</code></p>
+              <p className="mb-2">Breaks: <code className="px-2 py-0.5 rounded bg-white/10 text-purple-400">BREAK: duration [Label]</code></p>
+              <pre className="mt-3 p-3 rounded-lg bg-black/30 text-xs overflow-x-auto">
 {`L01: 20/25/50
 L02: 20/50/100
-L03: 20/75/150
 BREAK: 10
-L04: 20/100/200/25`}
+L03: 20/100/200/25`}
               </pre>
             </div>
-            
-            <textarea
-              value={importText}
-              onChange={(e) => {
-                setImportText(e.target.value);
-                setImportErrors([]);
-              }}
-              placeholder="Paste your level structure here..."
-              className="w-full h-48 bg-gray-700 rounded px-3 py-2 font-mono text-sm"
-            />
-            
+            <textarea value={importText} onChange={(e) => { setImportText(e.target.value); setImportErrors([]); }} placeholder="Paste your level structure here..."
+              className="input-modern h-48 font-mono text-sm" />
             {importErrors.length > 0 && (
-              <div className="mt-2 text-red-400 text-sm">
-                {importErrors.map((err, i) => (
-                  <p key={i}>{err}</p>
-                ))}
+              <div className="mt-3 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
+                {importErrors.map((err, i) => <p key={i}>{err}</p>)}
               </div>
             )}
-            
             {importText && (
-              <div className="mt-4">
-                <button
-                  onClick={handleImportPreview}
-                  className="text-blue-400 hover:text-blue-300 text-sm underline"
-                >
-                  Preview ({parseLevelsFromText(importText).levels.length} levels found)
-                </button>
-              </div>
+              <button onClick={handleImportPreview} className="mt-3 text-indigo-400 hover:text-indigo-300 text-sm transition-colors">
+                Preview ({parseLevelsFromText(importText).levels.length} levels found)
+              </button>
             )}
-            
-            <div className="flex gap-4 mt-6">
-              <button
-                onClick={() => handleImportConfirm(true)}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
-              >
-                Replace All Levels
-              </button>
-              <button
-                onClick={() => handleImportConfirm(false)}
-                className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-              >
-                Append to Existing
-              </button>
-              <button
-                onClick={() => {
-                  setShowImportDialog(false);
-                  setImportText('');
-                  setImportErrors([]);
-                }}
-                className="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
-              >
-                Cancel
-              </button>
+            <div className="flex gap-3 mt-6">
+              <button onClick={() => handleImportConfirm(true)} className="flex-1 btn-danger">Replace All</button>
+              <button onClick={() => handleImportConfirm(false)} className="flex-1 btn-success">Append</button>
+              <button onClick={() => { setShowImportDialog(false); setImportText(''); setImportErrors([]); }} className="flex-1 btn-secondary">Cancel</button>
             </div>
           </div>
         </div>
