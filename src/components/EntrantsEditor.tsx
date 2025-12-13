@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TournamentState, DerivedValues } from '../types';
 import { TournamentActions } from '../hooks/useTournament';
 
@@ -15,6 +15,15 @@ interface EntrantsEditorProps {
 export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps) {
   const [totalEntrancesInput, setTotalEntrancesInput] = useState(state.totalEntrances.toString());
   const [playersRemainingInput, setPlayersRemainingInput] = useState(state.playersRemaining.toString());
+  
+  // Sync input fields when state changes (e.g., from +1/-1 buttons)
+  useEffect(() => {
+    setTotalEntrancesInput(state.totalEntrances.toString());
+  }, [state.totalEntrances]);
+  
+  useEffect(() => {
+    setPlayersRemainingInput(state.playersRemaining.toString());
+  }, [state.playersRemaining]);
   const [showHistory, setShowHistory] = useState(false);
   
   const handleTotalEntrancesChange = () => {
@@ -70,33 +79,6 @@ export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps)
         )}
       </div>
       
-      {/* Quick add buttons - Requirement 4.4 */}
-      {derived.isRegistrationOpen && (
-        <div className="mb-6">
-          <label className="block text-sm font-medium mb-2">Quick Add Entrants</label>
-          <div className="flex gap-2">
-            <button
-              onClick={() => actions.addEntrances(1)}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            >
-              +1
-            </button>
-            <button
-              onClick={() => actions.addEntrances(5)}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            >
-              +5
-            </button>
-            <button
-              onClick={() => actions.addEntrances(10)}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            >
-              +10
-            </button>
-          </div>
-        </div>
-      )}
-      
       {/* Total entrances editor - Requirement 3 */}
       <div className="mb-4">
         <label className="block text-sm font-medium mb-2">
@@ -143,16 +125,20 @@ export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps)
         </div>
         <div className="flex gap-2 mt-2">
           <button
-            onClick={() => actions.updatePlayersRemaining(Math.max(0, state.playersRemaining - 1))}
-            className="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
+            onClick={actions.eliminatePlayer}
+            disabled={state.playersRemaining <= 0}
+            className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
+            title="Player eliminated"
           >
-            -1
+            -1 Eliminated
           </button>
           <button
-            onClick={() => actions.updatePlayersRemaining(Math.min(state.totalEntrances, state.playersRemaining + 1))}
-            className="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded"
+            onClick={actions.addNewPlayer}
+            disabled={!derived.isRegistrationOpen}
+            className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
+            title={derived.isRegistrationOpen ? "Add new player" : "Registration closed"}
           >
-            +1
+            +1 New Player
           </button>
         </div>
       </div>

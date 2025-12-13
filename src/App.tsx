@@ -43,6 +43,7 @@ function App() {
           state={state}
           derived={derived}
           timeRemainingFormatted={timeRemainingFormatted}
+          actions={actions}
         />
       ) : (
         <AdminView
