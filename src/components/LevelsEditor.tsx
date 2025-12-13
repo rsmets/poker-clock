@@ -10,15 +10,55 @@ interface LevelsEditorProps {
   actions: TournamentActions;
 }
 
-function parseLevelsFromText(text: string): { levels: Level[]; errors: string[] } {
+function parseBlindValue(str: string): number {
+  // Handle k/K suffix (e.g., "1k" = 1000, "1.2k" = 1200)
+  const kMatch = str.match(/^([\d.]+)k$/i);
+  if (kMatch) {
+    return Math.round(parseFloat(kMatch[1]) * 1000);
+  }
+  return parseInt(str, 10);
+}
+
+function parseLevelsFromText(text: string, defaultDuration: number = 20): { levels: Level[]; errors: string[] } {
   const lines = text.split('\n').filter(line => line.trim());
   const levels: Level[] = [];
   const errors: string[] = [];
+  let currentDuration = defaultDuration; // Track duration changes
   
   lines.forEach((line, lineIndex) => {
-    const trimmed = line.trim();
+    let trimmed = line.trim();
     if (!trimmed) return;
     
+    // Skip comment lines (lines starting with // or wrapped in (( )))
+    if (trimmed.startsWith('//') || trimmed.match(/^\(\(.*\)\)$/)) return;
+    
+    // Skip lines that are just annotations like ((REMOVE 5 Chips))
+    if (trimmed.startsWith('((') || trimmed.startsWith('-') && trimmed.includes('((')) {
+      // Check for duration change annotations like "15min LEVELS"
+      const durationChange = trimmed.match(/(\d+)\s*min\s*LEVELS/i);
+      if (durationChange) {
+        currentDuration = parseInt(durationChange[1], 10);
+      }
+      return;
+    }
+    
+    // Remove leading dash and timestamp if present (e.g., "- 0:00 - L01:" or "0:00 - L01:")
+    trimmed = trimmed.replace(/^-?\s*\d+:\d+\s*-\s*/, '');
+    
+    // Extract any trailing notes in parentheses
+    const noteMatch = trimmed.match(/\(([^)]+)\)\s*$/);
+    const note = noteMatch ? noteMatch[1].trim() : undefined;
+    trimmed = trimmed.replace(/\s*\([^)]+\)\s*$/, '');
+    
+    // Check for duration change in the note
+    if (note) {
+      const durationInNote = note.match(/(\d+)\s*min/i);
+      if (durationInNote) {
+        currentDuration = parseInt(durationInNote[1], 10);
+      }
+    }
+    
+    // Break format: "BREAK: duration [Label]"
     const breakMatch = trimmed.match(/^BREAK:\s*(\d+)(?:\s+(.+))?$/i);
     if (breakMatch) {
       const duration = parseInt(breakMatch[1], 10);
@@ -34,12 +74,13 @@ function parseLevelsFromText(text: string): { levels: Level[]; errors: string[] 
       return;
     }
     
-    const levelMatch = trimmed.match(/^L(\d+):\s*(\d+)\/(\d+)\/(\d+)(?:\/(\d+))?$/i);
-    if (levelMatch) {
-      const duration = parseInt(levelMatch[2], 10);
-      const smallBlind = parseInt(levelMatch[3], 10);
-      const bigBlind = parseInt(levelMatch[4], 10);
-      const ante = levelMatch[5] ? parseInt(levelMatch[5], 10) : undefined;
+    // Level format 1: "L##: duration/small/big[/ante]" (explicit duration)
+    const levelMatch1 = trimmed.match(/^L(\d+):\s*(\d+)\/([\d.]+k?)\/([\d.]+k?)(?:\/([\d.]+k?))?$/i);
+    if (levelMatch1) {
+      const duration = parseInt(levelMatch1[2], 10);
+      const smallBlind = parseBlindValue(levelMatch1[3]);
+      const bigBlind = parseBlindValue(levelMatch1[4]);
+      const ante = levelMatch1[5] ? parseBlindValue(levelMatch1[5]) : undefined;
       
       levels.push({
         index: levels.length + 1,
@@ -48,11 +89,51 @@ function parseLevelsFromText(text: string): { levels: Level[]; errors: string[] 
         bigBlind,
         ante,
         isBreak: false,
+        label: note,
       });
       return;
     }
     
-    errors.push(`Line ${lineIndex + 1}: Invalid format "${trimmed}"`);
+    // Level format 2: "L##: small/big/ante" (uses current duration, ante = big blind style)
+    const levelMatch2 = trimmed.match(/^L(\d+):\s*([\d.]+k?)\/([\d.]+k?)\/([\d.]+k?)$/i);
+    if (levelMatch2) {
+      const smallBlind = parseBlindValue(levelMatch2[2]);
+      const bigBlind = parseBlindValue(levelMatch2[3]);
+      const ante = parseBlindValue(levelMatch2[4]);
+      
+      levels.push({
+        index: levels.length + 1,
+        durationSeconds: currentDuration * 60,
+        smallBlind,
+        bigBlind,
+        ante,
+        isBreak: false,
+        label: note,
+      });
+      return;
+    }
+    
+    // Level format 3: "L##: small/big" (no ante)
+    const levelMatch3 = trimmed.match(/^L(\d+):\s*([\d.]+k?)\/([\d.]+k?)$/i);
+    if (levelMatch3) {
+      const smallBlind = parseBlindValue(levelMatch3[2]);
+      const bigBlind = parseBlindValue(levelMatch3[3]);
+      
+      levels.push({
+        index: levels.length + 1,
+        durationSeconds: currentDuration * 60,
+        smallBlind,
+        bigBlind,
+        isBreak: false,
+        label: note,
+      });
+      return;
+    }
+    
+    // Only add error if line looks like it should be a level
+    if (trimmed.match(/^L\d+/i) || trimmed.match(/^BREAK/i)) {
+      errors.push(`Line ${lineIndex + 1}: Invalid format "${trimmed}"`);
+    }
   });
   
   return { levels, errors };
@@ -381,14 +462,20 @@ export function LevelsEditor({ state, actions }: LevelsEditorProps) {
           <div className="modal-content max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <h3 className="text-2xl font-bold mb-4 gradient-text">Import Levels</h3>
             <div className="mb-4 p-4 rounded-xl bg-white/5 text-sm text-white/60">
-              <p className="mb-2">Format: <code className="px-2 py-0.5 rounded bg-white/10 text-indigo-400">L##: duration/smallBlind/bigBlind[/ante]</code></p>
-              <p className="mb-2">Breaks: <code className="px-2 py-0.5 rounded bg-white/10 text-purple-400">BREAK: duration [Label]</code></p>
+              <p className="mb-2">Formats supported:</p>
+              <p className="mb-1"><code className="px-2 py-0.5 rounded bg-white/10 text-indigo-400">L##: small/big/ante</code> (uses default 20min)</p>
+              <p className="mb-1"><code className="px-2 py-0.5 rounded bg-white/10 text-indigo-400">L##: duration/small/big/ante</code> (explicit duration)</p>
+              <p className="mb-2"><code className="px-2 py-0.5 rounded bg-white/10 text-purple-400">BREAK: duration [Label]</code></p>
               <pre className="mt-3 p-3 rounded-lg bg-black/30 text-xs overflow-x-auto">
-{`L01: 20/25/50
-L02: 20/50/100
-BREAK: 10
-L03: 20/100/200/25`}
+{`0:00 - L01: 5/10/10
+0:20 - L02: 5/15/15
+BREAK: 10 Chip Up
+- L03: 10/15/15
+((15min LEVELS))
+L22: 600/1.2k/1.2k
+L23: 1k/1.5k/1.5k`}
               </pre>
+              <p className="mt-2 text-xs text-white/40">Timestamps optional. Supports k notation (1k=1000). Lines with (( )) are skipped.</p>
             </div>
             <textarea value={importText} onChange={(e) => { setImportText(e.target.value); setImportErrors([]); }} placeholder="Paste your level structure here..."
               className="input-modern h-48 font-mono text-sm" />
