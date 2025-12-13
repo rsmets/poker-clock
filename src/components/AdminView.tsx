@@ -6,6 +6,7 @@ import { EntrantsEditor } from './EntrantsEditor';
 import { LevelsEditor } from './LevelsEditor';
 import { PrizesEditor } from './PrizesEditor';
 import { exportState, importState } from '../storage/persistence';
+import { formatBlind } from '../utils/formatting';
 
 interface AdminViewProps {
   state: TournamentState;
@@ -64,6 +65,17 @@ export function AdminView({ state, derived, actions, timeRemainingFormatted }: A
                 <span className="text-2xl font-mono timer-display">
                   {timeRemainingFormatted}
                 </span>
+                {/* Current blinds display - only show if not on a break */}
+                {derived.currentLevel && !derived.currentLevel.isBreak && (
+                  <span className="text-xl font-semibold text-white/80">
+                    {formatBlind(derived.currentLevel.smallBlind)} / {formatBlind(derived.currentLevel.bigBlind)}
+                    {derived.currentLevel.ante && derived.currentLevel.ante > 0 && (
+                      <span className="ml-2 text-amber-400/80">
+                        Ante: {formatBlind(derived.currentLevel.ante)}
+                      </span>
+                    )}
+                  </span>
+                )}
               </div>
             </div>
             
