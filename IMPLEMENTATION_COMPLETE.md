@@ -22,12 +22,14 @@ npm run build
 ## Implementation Summary
 
 ### Lines of Code
+
 - **2,253 lines** of TypeScript/React code
 - **15 source files** in organized structure
 - **Zero compilation errors** with TypeScript strict mode
 - **Zero warnings** in build output
 
 ### Technology Stack
+
 - ✅ React 18.2.0 with TypeScript
 - ✅ Vite 4.4 build tool
 - ✅ TailwindCSS 3.3 with dark mode
@@ -35,6 +37,7 @@ npm run build
 - ✅ Strict TypeScript compilation
 
 ### Project Structure
+
 ```
 src/
 ├── types/           # Type definitions (CURRENT_VERSION, interfaces)
@@ -49,6 +52,7 @@ src/
 ## Requirements Checklist
 
 ### ✅ Requirement 1: Tournament Timer Display
+
 - [x] Large typography visible from 20+ feet
 - [x] Current blinds with k-notation (1000→1k, 1500→1.5k)
 - [x] Ante display when > 0
@@ -57,6 +61,7 @@ src/
 - [x] Break label display
 
 ### ✅ Requirement 2: Timestamp-Based Timer Calculation
+
 - [x] Calculation: levelDuration - (now - levelStartedAt - accumulatedPauseMs)
 - [x] Pause records timestamp
 - [x] Resume adds pause duration
@@ -65,6 +70,7 @@ src/
 - [x] 100ms tick interval
 
 ### ✅ Requirement 3: Entrants and Average Stack Tracking
+
 - [x] History logging with timestamp, field, delta, note
 - [x] Display total entrants, players remaining, average stack
 - [x] Average stack: Math.round((startingStack × totalEntrances) / playersRemaining)
@@ -72,12 +78,14 @@ src/
 - [x] Total entrances validation (≥1 when not setup)
 
 ### ✅ Requirement 4: Registration State Management
+
 - [x] Close registration sets timestamp and locks totalEntrances
 - [x] Editing after close requires explicit note
 - [x] Registration status indicator
 - [x] Quick +1, +5, +10 buttons when open
 
 ### ✅ Requirement 5: Prize Pool Management
+
 - [x] Cannot enable while registration open
 - [x] ITM places and payout rows configurable
 - [x] Place ranges support (e.g., 1-1, 2-2, 3-6)
@@ -85,6 +93,7 @@ src/
 - [x] Warning for inconsistent payouts
 
 ### ✅ Requirement 6: Level Structure Editor
+
 - [x] Add, delete, reorder levels
 - [x] Edit blinds, ante, duration, break flag, label
 - [x] Blind progression validation
@@ -92,6 +101,7 @@ src/
 - [x] Break levels require duration and label
 
 ### ✅ Requirement 7: Tournament Control Actions
+
 - [x] Start sets status and levelStartedAt
 - [x] Pause sets isPaused and pausedAt
 - [x] Resume updates accumulatedPauseMs
@@ -99,6 +109,7 @@ src/
 - [x] Jump to level with confirmation
 
 ### ✅ Requirement 8: Local Persistence
+
 - [x] Auto-save on every state change
 - [x] IndexedDB with localStorage fallback
 - [x] Version checking for migrations
@@ -106,19 +117,22 @@ src/
 - [x] Demo data on first load
 
 ### ✅ Requirement 9: Demo Data Initialization
-- [x] "Demo MTT" tournament name
+
+- [x] "WSOHP MTT" tournament name
 - [x] Starting stack 20,000
 - [x] Level duration 20 minutes
 - [x] 9 levels with breaks and antes
 - [x] 100 total entrances and players
 
 ### ✅ Requirement 10: Responsive Dark Mode UI
+
 - [x] Dark mode by default
 - [x] Responsive layout with large typography
 - [x] Clean 1080p rendering
 - [x] Offline functionality
 
 ### ✅ Requirement 11: State Serialization
+
 - [x] Export to JSON file download
 - [x] Import with validation
 - [x] Error handling for invalid JSON
@@ -146,6 +160,7 @@ All 15 correctness properties from design.md are implemented:
 ## Key Features
 
 ### Display View (📺)
+
 - **Large format display** optimized for projection
 - **Real-time countdown** with 100ms precision
 - **Status indicators** (running/paused/break/registration)
@@ -153,6 +168,7 @@ All 15 correctness properties from design.md are implemented:
 - **Next level preview** with blinds or break info
 
 ### Admin View (⚙️)
+
 - **Tournament controls** (start/pause/resume/navigation)
 - **Entrants editor** with history tracking
 - **Registration management** with lock/unlock
@@ -162,6 +178,7 @@ All 15 correctness properties from design.md are implemented:
 - **Tournament settings** (name, starting stack)
 
 ### Technical Highlights
+
 - **No backend required** - fully client-side
 - **Offline-first** - works without internet
 - **Never loses data** - auto-save on every change
@@ -243,12 +260,14 @@ vite v4.5.14 building for production...
 ## Browser Support
 
 Tested on:
+
 - ✅ Chrome/Chromium
 - ✅ Firefox
 - ✅ Safari
 - ✅ Edge
 
 Requires:
+
 - ES2020+ support
 - IndexedDB or localStorage
 - React 18 compatibility
@@ -268,6 +287,7 @@ npm run preview
 ```
 
 Recommended hosting:
+
 - Netlify
 - Vercel
 - GitHub Pages
@@ -282,4 +302,4 @@ Recommended hosting:
 ✅ **Comprehensive feature set**
 ✅ **Clean, maintainable codebase**
 
-The MTT Clock application is complete and ready for use.
+WSOHP MTT Clock application is complete and ready for use.

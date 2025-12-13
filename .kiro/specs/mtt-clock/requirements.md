@@ -121,7 +121,7 @@ MTT Clock is a client-side only web application for managing poker multi-table t
 
 #### Acceptance Criteria
 
-1. WHEN the app loads for the first time THEN the MTT Clock SHALL create a demo tournament named "Demo MTT"
+1. WHEN the app loads for the first time THEN the MTT Clock SHALL create a demo tournament named "WSOHP MTT"
 2. WHEN initializing demo data THEN the MTT Clock SHALL set starting_stack to 20000 and level_duration to 20 minutes
 3. WHEN initializing demo levels THEN the MTT Clock SHALL create levels: 100/200, 200/400, 300/600, 400/800, Break 10min, 500/1000/1000, 600/1200/1200, 800/1600/1600, 1000/2000/2000
 4. WHEN initializing demo entrants THEN the MTT Clock SHALL set total_entrances and players_remaining to 100

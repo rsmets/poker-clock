@@ -54,6 +54,7 @@ export interface TournamentActions {
   resume: () => void;
   nextLevel: () => void;
   prevLevel: () => void;
+  skipTimer: (seconds: number) => void;  // Skip ahead in the current level timer
   jumpToLevel: (index: number) => void;
   reset: () => Promise<void>;
   
@@ -188,6 +189,49 @@ export function useTournament() {
       accumulatedPauseMs: 0,
       pausedAt: null,
       isPaused: false,
+    };
+    persistState(newState);
+  }, [state, persistState]);
+  
+  // Skip timer forward or backward by adjusting levelStartedAt
+  // Positive seconds = skip forward (reduce remaining time)
+  // Negative seconds = skip backward (add remaining time)
+  const skipTimer = useCallback((seconds: number) => {
+    // Only allow skipping if tournament is running and not paused
+    if (state.status !== 'running' || state.isPaused || state.levelStartedAt === null) return;
+    
+    const currentLevel = state.levels[state.currentLevelIndex];
+    if (!currentLevel) return;
+    
+    // Calculate current time remaining
+    const now = Date.now();
+    const elapsed = now - state.levelStartedAt - state.accumulatedPauseMs;
+    const currentRemaining = (currentLevel.durationSeconds * 1000) - elapsed;
+    
+    // Calculate how much time to skip (in milliseconds)
+    const skipMs = seconds * 1000;
+    
+    // For forward skip: don't skip more than the remaining time
+    // For backward skip: don't add more than the level duration
+    const maxLevelDurationMs = currentLevel.durationSeconds * 1000;
+    let actualSkipMs: number;
+    
+    if (skipMs > 0) {
+      // Skipping forward - reduce remaining time
+      actualSkipMs = Math.min(skipMs, currentRemaining);
+    } else {
+      // Skipping backward - add remaining time
+      // Don't add more than would make remaining time exceed level duration
+      const maxAddMs = maxLevelDurationMs - currentRemaining;
+      actualSkipMs = Math.max(skipMs, -maxAddMs);
+    }
+    
+    // Adjust levelStartedAt to effectively skip time
+    // Forward: move levelStartedAt earlier (more time elapsed)
+    // Backward: move levelStartedAt later (less time elapsed)
+    const newState: TournamentState = {
+      ...state,
+      levelStartedAt: state.levelStartedAt - actualSkipMs,
     };
     persistState(newState);
   }, [state, persistState]);
@@ -445,6 +489,7 @@ export function useTournament() {
     resume,
     nextLevel,
     prevLevel,
+    skipTimer,
     jumpToLevel,
     reset,
     updateTotalEntrances,

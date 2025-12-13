@@ -5,10 +5,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 1: Project Setup and Configuration
 
 ### Task 1.1: Initialize React + TypeScript Project
+
 **Requirements:** Foundation for all requirements  
 **Description:** Set up the React application with TypeScript, build tooling, and development dependencies.
 
 **Acceptance Criteria:**
+
 - Create React app with TypeScript template
 - Configure tsconfig.json with strict mode enabled
 - Set up package.json with required dependencies:
@@ -24,10 +26,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 1.2: Configure Testing Infrastructure
+
 **Requirements:** Foundation for Requirements 1-11  
 **Description:** Set up testing framework with Jest/Vitest and fast-check for property-based testing.
 
 **Acceptance Criteria:**
+
 - Install and configure Jest or Vitest
 - Install fast-check library
 - Create test directory structure: `src/__tests__/`
@@ -42,10 +46,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 2: Core Types and State Schema
 
 ### Task 2.1: Define Core Type Definitions
+
 **Requirements:** Foundation for all requirements  
 **Description:** Create TypeScript interfaces and types for the tournament state schema.
 
 **Acceptance Criteria:**
+
 - Create `src/types/tournament.ts` with interfaces:
   - `TournamentStatus` type: 'setup' | 'running' | 'paused' | 'finished'
   - `Level` interface with: index, durationSeconds, smallBlind, bigBlind, ante?, isBreak, label?
@@ -61,10 +67,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 2.2: Create Initial State and Demo Data Generator
+
 **Requirements:** Requirement 9 (Demo Data Initialization)  
 **Description:** Implement the default state object and createDemoLevels function.
 
 **Acceptance Criteria:**
+
 - Create `src/state/initialState.ts`
 - Define `CURRENT_VERSION = 1` constant
 - Implement `createDemoLevels()` function that returns array of demo levels:
@@ -78,7 +86,7 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
   - Level 8: 800/1600, ante 1600, 20min
   - Level 9: 1000/2000, ante 2000, 20min
 - Implement `getDefaultState()` function returning TournamentState with:
-  - name: "Demo MTT"
+  - name: "WSOHP MTT"
   - status: 'setup'
   - startingStack: 20000
   - levelDurationSeconds: 1200 (20 minutes)
@@ -94,11 +102,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 3: Utility Functions and Formatting
 
 ### Task 3.1: Implement Blind Formatting Function
+
 **Requirements:** Requirement 1.2 (Tournament Timer Display - blind formatting)  
 **Property:** Property 1 (Blind Formatting Correctness)  
 **Description:** Create a function to format blind values with k-notation.
 
 **Acceptance Criteria:**
+
 - Create `src/utils/formatting.ts`
 - Implement `formatBlind(value: number): string` function
 - For values ≥1000: display with 'k' suffix (1000→"1k", 1500→"1.5k", 10000→"10k")
@@ -112,11 +122,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 3.2: Implement Time Formatting Function
+
 **Requirements:** Requirement 1.4 (Tournament Timer Display - countdown timer)  
 **Property:** Property 2 (Time Formatting Correctness)  
 **Description:** Create a function to format milliseconds as mm:ss.
 
 **Acceptance Criteria:**
+
 - Implement `formatTime(milliseconds: number): string` function in `src/utils/formatting.ts`
 - Output format: "MM:SS" with zero-padding (e.g., "05:03", "12:45")
 - Handle edge cases: negative values (display as "00:00"), values ≥1 hour
@@ -128,11 +140,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 3.3: Implement Timer Calculation Logic
+
 **Requirements:** Requirement 2 (Timestamp-Based Timer Calculation)  
 **Property:** Property 3 (Timer Calculation Determinism)  
 **Description:** Create pure function to calculate remaining time from timestamps.
 
 **Acceptance Criteria:**
+
 - Create `src/utils/timer.ts`
 - Implement `calculateTimeRemaining(params)` function with inputs:
   - levelStartedAt: number | null
@@ -154,18 +168,20 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 3.4: Implement Derived Values Calculator
+
 **Requirements:** Requirement 3 (Entrants and Average Stack Tracking)  
 **Property:** Property 7 (Average Stack Calculation)  
 **Description:** Create function to compute derived values from state.
 
 **Acceptance Criteria:**
+
 - Create `src/utils/derived.ts`
 - Implement `calculateDerivedValues(state: TournamentState): DerivedValues`
 - Compute:
   - currentLevel: levels[currentLevelIndex] or null
   - nextLevel: levels[currentLevelIndex + 1] or null
   - nextPlayableLevel: first non-break level after current, or null
-  - totalChips: startingStack * totalEntrances
+  - totalChips: startingStack \* totalEntrances
   - averageStack: Math.round(totalChips / playersRemaining), or 0 if playersRemaining is 0
   - totalPayout: sum of (amount × (placeEnd - placeStart + 1)) for each payout
   - isRegistrationOpen: registrationClosedAt === null
@@ -180,11 +196,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 4: Validation Functions
 
 ### Task 4.1: Implement Player Count Validation
+
 **Requirements:** Requirement 3.4, 3.5 (Entrants validation)  
 **Property:** Property 8 (Player Count Bounds)  
 **Description:** Create validation functions for entrant and player counts.
 
 **Acceptance Criteria:**
+
 - Create `src/utils/validation.ts`
 - Implement `validatePlayersRemaining(value: number, totalEntrances: number): string | null`
   - Returns error message if value < 0 or value > totalEntrances
@@ -199,11 +217,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 4.2: Implement Blind Progression Validation
+
 **Requirements:** Requirement 6.3 (Level Structure Editor - blind validation)  
 **Property:** Property 12 (Blind Progression Validation)  
 **Description:** Create validation function to check blind progression.
 
 **Acceptance Criteria:**
+
 - Implement `validateBlindProgression(levels: Level[]): { isValid: boolean, warnings: string[] }`
 - For each consecutive pair of non-break levels:
   - Check smallBlind and bigBlind are non-decreasing
@@ -218,11 +238,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 5: State Management and Actions
 
 ### Task 5.1: Implement State Reducer with Tournament Control Actions
+
 **Requirements:** Requirement 7 (Tournament Control Actions)  
 **Property:** Property 4, 5 (Pause/Resume Invariant, Level Advancement State Reset)  
 **Description:** Create state reducer handling start, pause, resume, and level navigation actions.
 
 **Acceptance Criteria:**
+
 - Create `src/state/reducer.ts`
 - Implement reducer handling actions:
   - `START_TOURNAMENT`: Set status to 'running', levelStartedAt to Date.now()
@@ -241,11 +263,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 5.2: Implement Entrant Management Actions
+
 **Requirements:** Requirement 3 (Entrants and Average Stack Tracking), Requirement 4 (Registration State Management)  
 **Property:** Property 6, 8, 9 (Entrant History, Player Count Bounds, Registration Close)  
 **Description:** Add actions for modifying entrant counts and registration state.
 
 **Acceptance Criteria:**
+
 - Add reducer actions:
   - `UPDATE_TOTAL_ENTRANCES`: Update totalEntrances, add history event, validate bounds
   - `UPDATE_PLAYERS_REMAINING`: Update playersRemaining, add history event, validate bounds
@@ -265,11 +289,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 5.3: Implement Level Management Actions
+
 **Requirements:** Requirement 6 (Level Structure Editor)  
 **Property:** Property 13 (Level Array Integrity)  
 **Description:** Add actions for CRUD operations on level structure.
 
 **Acceptance Criteria:**
+
 - Add reducer actions:
   - `ADD_LEVEL`: Insert new level at specified index, reindex all levels
   - `UPDATE_LEVEL`: Modify level properties at index
@@ -286,11 +312,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 5.4: Implement Prize Management Actions
+
 **Requirements:** Requirement 5 (Prize Pool Management)  
 **Property:** Property 10, 11 (Prize Enablement Guard, Payout Total)  
 **Description:** Add actions for managing ITM prizes and payouts.
 
 **Acceptance Criteria:**
+
 - Add reducer actions:
   - `ENABLE_PRIZES`: Set prizesEnabled to true (only if registrationClosedAt is set)
   - `DISABLE_PRIZES`: Set prizesEnabled to false
@@ -310,10 +338,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 5.5: Implement General State Actions
+
 **Requirements:** Requirement 8 (Local Persistence), Requirement 11 (State Serialization)  
 **Description:** Add actions for tournament name, reset, and state replacement.
 
 **Acceptance Criteria:**
+
 - Add reducer actions:
   - `UPDATE_TOURNAMENT_NAME`: Set name field
   - `RESET_TOURNAMENT`: Return fresh default state from getDefaultState()
@@ -327,11 +357,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 6: Custom Hooks
 
 ### Task 6.1: Implement useTimer Hook
+
 **Requirements:** Requirement 2 (Timestamp-Based Timer Calculation)  
 **Property:** Property 3 (Timer Calculation Determinism)  
 **Description:** Create React hook for timer calculation with automatic updates.
 
 **Acceptance Criteria:**
+
 - Create `src/hooks/useTimer.ts`
 - Implement `useTimer(state: TournamentState)` hook returning:
   - `timeRemainingMs: number`
@@ -348,11 +380,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 6.2: Implement usePersistence Hook
+
 **Requirements:** Requirement 8 (Local Persistence)  
 **Property:** Property 14 (State Persistence Round-Trip)  
 **Description:** Create React hook for IndexedDB/localStorage persistence.
 
 **Acceptance Criteria:**
+
 - Create `src/hooks/usePersistence.ts`
 - Implement `usePersistence()` hook returning:
   - `save(state: TournamentState): Promise<void>`
@@ -373,10 +407,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 6.3: Implement useTournament Hook (Main State Hook)
+
 **Requirements:** All requirements (central state management)  
 **Description:** Create main hook combining state, actions, and derived values.
 
 **Acceptance Criteria:**
+
 - Create `src/hooks/useTournament.ts`
 - Implement `useTournament()` hook returning:
   - `state: TournamentState`
@@ -394,11 +430,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 6.4: Implement Level Auto-Advancement Hook
+
 **Requirements:** Requirement 2.5 (Timer expiry level advancement)  
 **Property:** Property 5 (Level Advancement State Reset)  
 **Description:** Create hook to automatically advance levels when timer expires.
 
 **Acceptance Criteria:**
+
 - Create `src/hooks/useAutoAdvance.ts`
 - Implement `useAutoAdvance(isExpired: boolean, actions: TournamentActions)`
 - Use useEffect watching isExpired flag
@@ -414,10 +452,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 7: UI Components - Shared
 
 ### Task 7.1: Create ConfirmDialog Component
+
 **Requirements:** Support for Requirements 4.2, 6.4, 7.6, 8.4  
 **Description:** Create reusable confirmation dialog component.
 
 **Acceptance Criteria:**
+
 - Create `src/components/shared/ConfirmDialog.tsx`
 - Props:
   - `isOpen: boolean`
@@ -437,10 +477,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 7.2: Create Header Component
+
 **Requirements:** Requirement 10 (Responsive Dark Mode UI)  
 **Description:** Create header showing tournament name and current clock time.
 
 **Acceptance Criteria:**
+
 - Create `src/components/shared/Header.tsx`
 - Display tournament name (editable in admin view)
 - Display current clock time (HH:MM format, updates every second)
@@ -455,10 +497,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 8: UI Components - Display View
 
 ### Task 8.1: Create LevelDisplay Component
+
 **Requirements:** Requirement 1.1, 1.2, 1.3, 1.6 (Tournament Timer Display)  
 **Description:** Display current level number, blinds with k-notation, and ante.
 
 **Acceptance Criteria:**
+
 - Create `src/components/display/LevelDisplay.tsx`
 - Props: `level: Level | null`, `isBreak: boolean`
 - Display "Level N" in large typography (visible from 20+ feet)
@@ -474,10 +518,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 8.2: Create TimerDisplay Component
+
 **Requirements:** Requirement 1.4 (Tournament Timer Display - countdown)  
 **Description:** Display countdown timer in very large typography.
 
 **Acceptance Criteria:**
+
 - Create `src/components/display/TimerDisplay.tsx`
 - Props: `timeRemainingFormatted: string`, `isPaused: boolean`
 - Display time in mm:ss format with very large typography
@@ -491,10 +537,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 8.3: Create NextLevelDisplay Component
+
 **Requirements:** Requirement 1.5 (Tournament Timer Display - next level)  
 **Description:** Display upcoming blinds below current level.
 
 **Acceptance Criteria:**
+
 - Create `src/components/display/NextLevelDisplay.tsx`
 - Props: `nextLevel: Level | null`
 - Display "Next: SB/BB" using formatBlind
@@ -509,10 +557,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 8.4: Create StatsDisplay Component
+
 **Requirements:** Requirement 3.2 (Entrants and Average Stack Display)  
 **Description:** Display tournament statistics (entrants, remaining, average stack).
 
 **Acceptance Criteria:**
+
 - Create `src/components/display/StatsDisplay.tsx`
 - Props: `derived: DerivedValues`
 - Display:
@@ -529,10 +579,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 8.5: Create StatusIndicator Component
+
 **Requirements:** Requirement 4.3 (Registration status display)  
 **Description:** Display tournament status indicators.
 
 **Acceptance Criteria:**
+
 - Create `src/components/display/StatusIndicator.tsx`
 - Props: `status: TournamentStatus`, `isRegistrationOpen: boolean`, `isBreak: boolean`, `isPaused: boolean`
 - Display badges/indicators:
@@ -547,10 +599,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 8.6: Create DisplayView Component (Container)
+
 **Requirements:** Requirement 1, 3, 4 (Main display assembly)  
 **Description:** Assemble all display components into the main view.
 
 **Acceptance Criteria:**
+
 - Create `src/components/DisplayView.tsx`
 - Use useTournament and useTimer hooks
 - Render hierarchy:
@@ -570,10 +624,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 9: UI Components - Admin View
 
 ### Task 9.1: Create TournamentControls Component
+
 **Requirements:** Requirement 7 (Tournament Control Actions)  
 **Description:** Create control panel for start/pause/resume/navigation.
 
 **Acceptance Criteria:**
+
 - Create `src/components/admin/TournamentControls.tsx`
 - Props: `state: TournamentState`, `actions: TournamentActions`
 - Buttons:
@@ -593,10 +649,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 9.2: Create EntrantsEditor Component
+
 **Requirements:** Requirement 3 (Entrants Tracking), Requirement 4 (Registration State)  
 **Description:** Create editor for entrant counts and registration state.
 
 **Acceptance Criteria:**
+
 - Create `src/components/admin/EntrantsEditor.tsx`
 - Props: `state: TournamentState`, `actions: TournamentActions`, `derived: DerivedValues`
 - Display fields:
@@ -619,10 +677,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 9.3: Create LevelsEditor Component
+
 **Requirements:** Requirement 6 (Level Structure Editor)  
 **Description:** Create table editor for blind structure with CRUD operations.
 
 **Acceptance Criteria:**
+
 - Create `src/components/admin/LevelsEditor.tsx`
 - Props: `state: TournamentState`, `actions: TournamentActions`
 - Display table with columns:
@@ -647,10 +707,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 9.4: Create PrizesEditor Component
+
 **Requirements:** Requirement 5 (Prize Pool Management)  
 **Description:** Create editor for ITM prizes and payout structure.
 
 **Acceptance Criteria:**
+
 - Create `src/components/admin/PrizesEditor.tsx`
 - Props: `state: TournamentState`, `actions: TournamentActions`, `derived: DerivedValues`
 - Enable/Disable toggle (only enabled if registration closed)
@@ -674,10 +736,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 9.5: Create AdminView Component (Container)
+
 **Requirements:** Requirement 7, 6, 5, 4, 3 (Admin interface assembly)  
 **Description:** Assemble all admin components into tabbed or sectioned view.
 
 **Acceptance Criteria:**
+
 - Create `src/components/AdminView.tsx`
 - Use useTournament hook
 - Render sections/tabs:
@@ -697,11 +761,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 10: State Serialization and Export/Import
 
 ### Task 10.1: Implement State Export Function
+
 **Requirements:** Requirement 11.1 (State Serialization - export)  
 **Property:** Property 15 (Export/Import Round-Trip)  
 **Description:** Create function to export state as downloadable JSON file.
 
 **Acceptance Criteria:**
+
 - Create `src/utils/serialization.ts`
 - Implement `exportState(state: TournamentState, filename?: string): void`
 - Serialize state to JSON with pretty formatting (2-space indent)
@@ -716,11 +782,13 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 10.2: Implement State Import Function
+
 **Requirements:** Requirement 11.2, 11.3 (State Serialization - import)  
 **Property:** Property 15 (Export/Import Round-Trip)  
 **Description:** Create function to import state from JSON file with validation.
 
 **Acceptance Criteria:**
+
 - Implement `importState(jsonString: string): TournamentState | null` in `src/utils/serialization.ts`
 - Parse JSON string
 - Validate structure:
@@ -737,10 +805,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 10.3: Create Import/Export UI Component
+
 **Requirements:** Requirement 11 (State Serialization UI)  
 **Description:** Create UI for export and import actions.
 
 **Acceptance Criteria:**
+
 - Create `src/components/admin/ImportExportControls.tsx`
 - Props: `state: TournamentState`, `actions: TournamentActions`
 - "Export State" button triggering exportState
@@ -758,10 +828,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 10.4: Integrate Import/Export into AdminView
+
 **Requirements:** Requirement 11 (Complete serialization feature)  
 **Description:** Add import/export controls to admin interface.
 
 **Acceptance Criteria:**
+
 - Update AdminView to include ImportExportControls component
 - Position in logical location (e.g., header or settings section)
 - Write integration tests for full export/import workflow
@@ -773,10 +845,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 11: Persistence Integration and Error Handling
 
 ### Task 11.1: Implement Persistence Error Handling
+
 **Requirements:** Requirement 8 (Local Persistence - error cases)  
 **Description:** Add comprehensive error handling for storage failures.
 
 **Acceptance Criteria:**
+
 - Update usePersistence hook:
   - Try IndexedDB first
   - On IndexedDB error: log warning, fallback to localStorage
@@ -791,10 +865,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 11.2: Implement State Version Migration
+
 **Requirements:** Requirement 8.3 (Local Persistence - version checking)  
 **Description:** Add version checking and migration support for future schema changes.
 
 **Acceptance Criteria:**
+
 - Create `src/state/migrations.ts`
 - Implement `migrateState(oldState: any): TournamentState`
 - Check state.version field
@@ -809,10 +885,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 11.3: Implement Reset Tournament Feature
+
 **Requirements:** Requirement 8.4 (Local Persistence - reset)  
 **Description:** Add reset functionality with confirmation.
 
 **Acceptance Criteria:**
+
 - Add "Reset Tournament" button in admin controls
 - Show confirmation dialog with warning message
 - On confirm:
@@ -828,10 +906,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 12: Main App Assembly and Routing
 
 ### Task 12.1: Create App Component with View Routing
+
 **Requirements:** All requirements (main application assembly)  
 **Description:** Create root App component with routing between display and admin views.
 
 **Acceptance Criteria:**
+
 - Create `src/App.tsx`
 - Implement view routing:
   - Display View (default/public view)
@@ -846,10 +926,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 12.2: Integrate Auto-Advancement Hook
+
 **Requirements:** Requirement 2.5 (automatic level advancement)  
 **Description:** Connect auto-advancement hook to main app flow.
 
 **Acceptance Criteria:**
+
 - Add useAutoAdvance hook to App or DisplayView
 - Pass isExpired from useTimer and actions from useTournament
 - Verify automatic level advancement when timer expires
@@ -860,10 +942,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 12.3: Configure Dark Mode Theme
+
 **Requirements:** Requirement 10 (Responsive Dark Mode UI)  
 **Description:** Implement global dark mode styling.
 
 **Acceptance Criteria:**
+
 - Create `src/styles/theme.ts` or use CSS variables
 - Define dark mode color palette:
   - Background: dark grey/black
@@ -880,10 +964,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 12.4: Optimize for Large Display Rendering
+
 **Requirements:** Requirement 10.3 (1080p TV rendering)  
 **Description:** Optimize layouts and typography for large displays.
 
 **Acceptance Criteria:**
+
 - Test DisplayView on 1080p resolution
 - Ensure blinds and timer are clearly visible
 - Adjust font sizes for optimal readability
@@ -898,10 +984,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 13: Testing and Property Validation
 
 ### Task 13.1: Write Property-Based Tests for Formatting
+
 **Property:** Property 1, 2 (Blind and Time Formatting)  
 **Description:** Create property-based tests using fast-check for formatting functions.
 
 **Acceptance Criteria:**
+
 - Create `src/__tests__/properties.test.ts`
 - Test Property 1 (Blind Formatting):
   - Generate arbitrary positive integers
@@ -921,10 +1009,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 13.2: Write Property-Based Tests for Timer Logic
+
 **Property:** Property 3, 4, 5 (Timer Calculation, Pause/Resume, Level Advancement)  
 **Description:** Create property-based tests for timer calculations and state transitions.
 
 **Acceptance Criteria:**
+
 - Test Property 3 (Timer Calculation Determinism):
   - Generate arbitrary timestamps and durations
   - Verify calculateTimeRemaining is deterministic
@@ -946,10 +1036,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 13.3: Write Property-Based Tests for State Management
+
 **Property:** Property 6, 8, 9, 13 (Entrants, Bounds, Registration, Level Integrity)  
 **Description:** Create property-based tests for state mutations.
 
 **Acceptance Criteria:**
+
 - Test Property 6 (Entrant History Completeness):
   - Generate arbitrary entrant updates
   - Verify history event created with correct delta
@@ -974,13 +1066,15 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 13.4: Write Property-Based Tests for Prizes and Serialization
+
 **Property:** Property 7, 10, 11, 14, 15 (Avg Stack, Prize Guard, Payout, Persistence, Export/Import)  
 **Description:** Create property-based tests for derived values, prizes, and serialization.
 
 **Acceptance Criteria:**
+
 - Test Property 7 (Average Stack Calculation):
   - Generate arbitrary valid states
-  - Verify averageStack = Math.round((startingStack * totalEntrances) / playersRemaining)
+  - Verify averageStack = Math.round((startingStack \* totalEntrances) / playersRemaining)
   - Run 100+ iterations
 - Test Property 10 (Prize Enablement Guard):
   - Generate states with registrationClosedAt null
@@ -1010,10 +1104,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 14: Integration Testing and Validation
 
 ### Task 14.1: Write End-to-End Tournament Flow Test
+
 **Requirements:** All requirements (complete workflow)  
 **Description:** Create integration test simulating full tournament lifecycle.
 
 **Acceptance Criteria:**
+
 - Test scenario:
   1. Load app with demo data
   2. Modify entrants and registration
@@ -1033,10 +1129,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 14.2: Write Offline Functionality Test
+
 **Requirements:** Requirement 10.4 (offline operation)  
 **Description:** Verify app works without network connectivity.
 
 **Acceptance Criteria:**
+
 - Disable network in test environment
 - Load app (should use cached resources)
 - Verify all functionality works:
@@ -1051,10 +1149,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 14.3: Write Responsive Layout Tests
+
 **Requirements:** Requirement 10 (responsive UI)  
 **Description:** Verify layouts work on various screen sizes.
 
 **Acceptance Criteria:**
+
 - Test viewport sizes:
   - Mobile: 375x667 (iPhone)
   - Tablet: 768x1024 (iPad portrait)
@@ -1071,10 +1171,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 15: Documentation and Deployment Preparation
 
 ### Task 15.1: Write User Documentation
+
 **Requirements:** All requirements (usage documentation)  
 **Description:** Create README with user guide and feature documentation.
 
 **Acceptance Criteria:**
+
 - Create or update `README.md` with:
   - Project overview and purpose
   - Feature list covering all 11 requirements
@@ -1094,10 +1196,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 15.2: Write Developer Documentation
+
 **Requirements:** All requirements (technical documentation)  
 **Description:** Create developer guide for future maintenance and contributions.
 
 **Acceptance Criteria:**
+
 - Create `DEVELOPMENT.md` or add to README with:
   - Architecture overview (from design doc)
   - Project structure and file organization
@@ -1114,10 +1218,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 15.3: Create Build Configuration
+
 **Requirements:** Deployment foundation  
 **Description:** Configure production build with optimizations.
 
 **Acceptance Criteria:**
+
 - Configure build tool (Vite/Webpack) for production
 - Enable minification and tree-shaking
 - Configure PWA manifest for offline support (optional)
@@ -1130,10 +1236,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 15.4: Create Deployment Documentation
+
 **Requirements:** Deployment guide  
 **Description:** Document deployment options for static hosting.
 
 **Acceptance Criteria:**
+
 - Document deployment to:
   - GitHub Pages
   - Netlify
@@ -1150,10 +1258,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ## Phase 16: Polish and Final Validation
 
 ### Task 16.1: Performance Optimization
+
 **Requirements:** Requirement 10 (responsive UI)  
 **Description:** Optimize rendering performance for smooth timer updates.
 
 **Acceptance Criteria:**
+
 - Profile component render times
 - Optimize re-renders with React.memo where appropriate
 - Ensure timer updates (100ms interval) don't cause jank
@@ -1166,10 +1276,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 16.2: Accessibility Audit
+
 **Requirements:** Requirement 10 (UI quality)  
 **Description:** Ensure basic accessibility standards are met.
 
 **Acceptance Criteria:**
+
 - Run accessibility linter (eslint-plugin-jsx-a11y)
 - Verify keyboard navigation works for all controls
 - Add ARIA labels where appropriate
@@ -1182,10 +1294,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 16.3: Cross-Browser Testing
+
 **Requirements:** Requirement 10.4 (browser compatibility)  
 **Description:** Test application in multiple browsers.
 
 **Acceptance Criteria:**
+
 - Test in browsers:
   - Chrome/Edge (Chromium)
   - Firefox
@@ -1200,10 +1314,12 @@ This document outlines the comprehensive task list for implementing the MTT Cloc
 ---
 
 ### Task 16.4: Final Requirements Validation
+
 **Requirements:** All requirements (complete validation)  
 **Description:** Comprehensive validation of all 11 requirements.
 
 **Acceptance Criteria:**
+
 - Create validation checklist from requirements.md
 - Test each acceptance criterion from requirements:
   - Requirement 1: All display elements (6 criteria)
@@ -1244,6 +1360,7 @@ This task list provides a comprehensive implementation plan for the MTT Clock ap
 13. **Phase 16:** Polish and validation (4 tasks)
 
 Each task includes:
+
 - Requirement mapping
 - Property references (where applicable)
 - Clear acceptance criteria

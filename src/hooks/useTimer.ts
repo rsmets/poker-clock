@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { TournamentState } from '../types';
 import { formatTime } from '../utils/formatting';
+import { playGong } from '../utils/sound';
 
 /**
  * Calculate time remaining in current level
@@ -67,9 +68,22 @@ export function useTimer(
     );
   });
   
+  // Track which seconds in the final 3-second countdown have been played
+  // This prevents the sound from playing multiple times for the same second
+  // Set contains the whole second values (3, 2, 1) that have been played
+  // Note: Sounds can overlap across different seconds (4-second decay allows this)
+  const playedSecondsRef = useRef<Set<number>>(new Set());
+  const currentLevelIndexRef = useRef<number>(state.currentLevelIndex);
+  
   useEffect(() => {
     const currentLevel = state.levels[state.currentLevelIndex];
     if (!currentLevel) return;
+    
+    // Reset the played seconds set when level changes
+    if (currentLevelIndexRef.current !== state.currentLevelIndex) {
+      playedSecondsRef.current.clear();
+      currentLevelIndexRef.current = state.currentLevelIndex;
+    }
     
     // Update immediately
     const remaining = calculateTimeRemaining(
@@ -92,6 +106,41 @@ export function useTimer(
       );
       
       setTimeRemainingMs(newRemaining);
+      
+      // Play sound alert for each second in the final 3 seconds
+      // Only play if:
+      // - Tournament is running
+      // - Not paused
+      // - Time remaining is in the final 3 seconds (0-3000ms)
+      // Note: Sounds can overlap since each gong has a 4-second decay
+      if (
+        newRemaining > 0 &&
+        newRemaining <= 3000 &&
+        state.status === 'running' &&
+        !state.isPaused
+      ) {
+        // Calculate which whole second we're in (3, 2, or 1)
+        // Math.ceil gives us: 3000ms->3, 2000ms->2, 1000ms->1, 500ms->1
+        const currentSecond = Math.ceil(newRemaining / 1000);
+        
+        // Only play if we haven't played for this second yet
+        // (Sounds will overlap across different seconds due to 4-second decay)
+        if (!playedSecondsRef.current.has(currentSecond)) {
+          // Play gong with increasing frequency for each second
+          // Higher frequencies for brighter, more alerting sound
+          // 3 seconds: 450Hz
+          // 2 seconds: 550Hz
+          // 1 second: 650Hz
+          const frequencies = { 3: 450, 2: 550, 1: 650 };
+          const frequency = frequencies[currentSecond as keyof typeof frequencies] || 500;
+          
+          // Play ceremonial gong: soft attack, inharmonic overtones, 4-second decay
+          // Sounds can overlap as each gong rings out for 4 seconds
+          // Increased volume to 0.6 for better audibility
+          playGong(frequency, 4000, 0.6);
+          playedSecondsRef.current.add(currentSecond);
+        }
+      }
       
       // Check if level expired
       // Property 5: Level Advancement State Reset
