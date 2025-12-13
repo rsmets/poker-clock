@@ -125,18 +125,15 @@ export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps)
         </div>
         <div className="flex gap-2 mt-2">
           <button
-            onClick={() => actions.updatePlayersRemaining(Math.max(0, state.playersRemaining - 1))}
-            className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+            onClick={actions.eliminatePlayer}
+            disabled={state.playersRemaining <= 0}
+            className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
             title="Player eliminated"
           >
             -1 Eliminated
           </button>
           <button
-            onClick={() => {
-              // Add new player: increase both total entrances and players remaining
-              actions.updateTotalEntrances(state.totalEntrances + 1);
-              actions.updatePlayersRemaining(state.playersRemaining + 1);
-            }}
+            onClick={actions.addNewPlayer}
             disabled={!derived.isRegistrationOpen}
             className="flex-1 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
             title={derived.isRegistrationOpen ? "Add new player" : "Registration closed"}
