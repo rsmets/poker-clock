@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TournamentState, DerivedValues } from '../types';
 import { TournamentActions } from '../hooks/useTournament';
 
@@ -15,6 +15,15 @@ interface EntrantsEditorProps {
 export function EntrantsEditor({ state, derived, actions }: EntrantsEditorProps) {
   const [totalEntrancesInput, setTotalEntrancesInput] = useState(state.totalEntrances.toString());
   const [playersRemainingInput, setPlayersRemainingInput] = useState(state.playersRemaining.toString());
+  
+  // Sync input fields when state changes (e.g., from +1/-1 buttons)
+  useEffect(() => {
+    setTotalEntrancesInput(state.totalEntrances.toString());
+  }, [state.totalEntrances]);
+  
+  useEffect(() => {
+    setPlayersRemainingInput(state.playersRemaining.toString());
+  }, [state.playersRemaining]);
   const [showHistory, setShowHistory] = useState(false);
   
   const handleTotalEntrancesChange = () => {
