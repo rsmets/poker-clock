@@ -44,6 +44,10 @@ export interface TournamentState {
   prizesEnabled: boolean;
   itmPlaces: number;
   payouts: Payout[];
+  // Sound preference for end of level countdown (final 3 seconds)
+  // 'gong' = ceremonial gong with decay (default)
+  // 'beep' = simple beep sound
+  endOfLevelSound: 'gong' | 'beep';
 }
 
 export interface DerivedValues {

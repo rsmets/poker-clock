@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { TournamentState } from '../types';
 import { formatTime } from '../utils/formatting';
-import { playGong } from '../utils/sound';
+import { playGong, playBeep } from '../utils/sound';
 
 /**
  * Calculate time remaining in current level
@@ -124,9 +124,9 @@ export function useTimer(
         const currentSecond = Math.ceil(newRemaining / 1000);
         
         // Only play if we haven't played for this second yet
-        // (Sounds will overlap across different seconds due to 4-second decay)
+        // (Sounds will overlap across different seconds due to 4-second decay for gong)
         if (!playedSecondsRef.current.has(currentSecond)) {
-          // Play gong with increasing frequency for each second
+          // Play sound based on tournament admin's preference
           // Higher frequencies for brighter, more alerting sound
           // 3 seconds: 450Hz
           // 2 seconds: 550Hz
@@ -134,10 +134,16 @@ export function useTimer(
           const frequencies = { 3: 450, 2: 550, 1: 650 };
           const frequency = frequencies[currentSecond as keyof typeof frequencies] || 500;
           
-          // Play ceremonial gong: soft attack, inharmonic overtones, 4-second decay
-          // Sounds can overlap as each gong rings out for 4 seconds
-          // Increased volume to 0.6 for better audibility
-          playGong(frequency, 4000, 0.6);
+          if (state.endOfLevelSound === 'gong') {
+            // Play ceremonial gong: soft attack, inharmonic overtones, 4-second decay
+            // Sounds can overlap as each gong rings out for 4 seconds
+            // Increased volume to 0.6 for better audibility
+            playGong(frequency, 4000, 0.6);
+          } else {
+            // Play beep: simple, clean alert sound
+            // Shorter duration (200ms) for crisp beep, volume 0.5 for good audibility
+            playBeep(frequency, 200, 0.5);
+          }
           playedSecondsRef.current.add(currentSecond);
         }
       }
@@ -158,6 +164,7 @@ export function useTimer(
     state.pausedAt,
     state.status,
     state.levels,
+    state.endOfLevelSound,
     onLevelExpired,
   ]);
   

@@ -253,5 +253,6 @@ export function createDemoState(): TournamentState {
     prizesEnabled: false,
     itmPlaces: 0,
     payouts: [],
+    endOfLevelSound: 'gong', // Default to gong sound (decaying ceremonial gong)
   };
 }

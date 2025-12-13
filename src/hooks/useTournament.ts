@@ -81,6 +81,7 @@ export interface TournamentActions {
   // Tournament config
   updateName: (name: string) => void;
   updateStartingStack: (stack: number) => void;
+  updateEndOfLevelSound: (sound: 'gong' | 'beep') => void;
   
   // Import/export
   importState: (newState: TournamentState) => void;
@@ -478,6 +479,16 @@ export function useTournament() {
     persistState(newState);
   }, [state, persistState]);
   
+  // Update end of level sound preference
+  // Allows tournament admin to choose between gong (decaying ceremonial sound) or beep
+  const updateEndOfLevelSound = useCallback((sound: 'gong' | 'beep') => {
+    const newState: TournamentState = {
+      ...state,
+      endOfLevelSound: sound,
+    };
+    persistState(newState);
+  }, [state, persistState]);
+  
   // Import state
   const importState = useCallback((newState: TournamentState) => {
     persistState(newState);
@@ -506,6 +517,7 @@ export function useTournament() {
     updateLevels,
     updateName,
     updateStartingStack,
+    updateEndOfLevelSound,
     importState,
   };
   

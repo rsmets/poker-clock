@@ -117,6 +117,33 @@ export function AdminView({ state, derived, actions, timeRemainingFormatted }: A
                   min="1"
                 />
               </div>
+              <div>
+                <label className="block text-sm text-white/50 mb-2 uppercase tracking-wider">End of Level Sound</label>
+                <div className="flex gap-4 mt-2">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="endOfLevelSound"
+                      value="gong"
+                      checked={state.endOfLevelSound === 'gong' || !state.endOfLevelSound}
+                      onChange={(e) => actions.updateEndOfLevelSound(e.target.value as 'gong' | 'beep')}
+                      className="w-4 h-4 text-indigo-600 bg-slate-800 border-slate-600 focus:ring-indigo-500 focus:ring-2"
+                    />
+                    <span className="text-white">Gong (Decay)</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="endOfLevelSound"
+                      value="beep"
+                      checked={state.endOfLevelSound === 'beep'}
+                      onChange={(e) => actions.updateEndOfLevelSound(e.target.value as 'gong' | 'beep')}
+                      className="w-4 h-4 text-indigo-600 bg-slate-800 border-slate-600 focus:ring-indigo-500 focus:ring-2"
+                    />
+                    <span className="text-white">Beep</span>
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
         </div>
